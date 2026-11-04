@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Trash2 } from 'lucide-react';
+import { Minus, Plus, Trash2 } from 'lucide-react';
 import StoreHeader from './components/StoreHeader.jsx';
 import StoreFooter from './components/StoreFooter.jsx';
-import { readBag, removeBagItem } from './data/bag.js';
+import { clearBag, readBag, removeBagItem, updateBagQuantity } from './data/bag.js';
 import { formatPrice, formatProductPrice, readCurrency, USD_RATE } from './data/currency.js';
 import './styles.css';
 import './cart.css';
@@ -28,22 +28,26 @@ function CartPage() {
   return <>
     <StoreHeader active="cart" />
     <main id="contenido" className="cart-page" tabIndex={-1}>
-      <p className="eyebrow">Tu selección</p>
-      <div className="cart-heading"><h1>La bolsa</h1><label>Moneda<select value={currency} onChange={(event) => changeCurrency(event.target.value)} aria-label="Elegir moneda"><option value="PEN">PEN · S/</option><option value="USD">USD · $</option></select></label></div>
+      <nav className="cart-breadcrumb" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-hidden="true">›</span><span>La bolsa</span></nav>
       <div className="cart-layout">
         <section className="cart-items" aria-label="Artículos en tu bolsa" aria-live="polite">
+          <div className="cart-heading"><h1>La bolsa <span>{String(bag.length).padStart(2, '0')}</span></h1>{bag.length > 0 && <button className="cart-clear" type="button" onClick={() => setBag(clearBag())}><Trash2 size={14} /> Borrar todo</button>}</div>
           {bag.length ? bag.map((item, index) => <article className="cart-item" key={`${item.name}-${index}`}>
             <img src={item.image} alt="" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
-            <div className="cart-item-copy"><h2>{item.name}</h2><p>{[item.color, item.size && `Talla ${item.size}`, `Cantidad: ${Number(item.quantity) || 1}`].filter(Boolean).join(' · ')}</p><strong>{formatItemTotal(item)}</strong></div>
-            <button className="cart-remove" type="button" onClick={() => removeItem(index)} aria-label={`Quitar ${item.name} de la bolsa`}><Trash2 size={17} /><span>Quitar</span></button>
+            <div className="cart-item-copy"><h2>{item.name}</h2><p>{[item.color && `Color: ${item.color}`, item.size && `Talla: ${item.size}`].filter(Boolean).join('  ·  ') || 'Prenda Malakoi'}</p></div>
+            <div className="cart-item-actions"><strong>{formatItemTotal(item)}</strong><div className="cart-item-controls"><button className="cart-remove" type="button" onClick={() => removeItem(index)} aria-label={`Quitar ${item.name} de la bolsa`}><Trash2 size={16} /><span>Quitar</span></button><div className="cart-quantity" aria-label={`Cantidad de ${item.name}`}><button type="button" disabled={(Number(item.quantity) || 1) <= 1} onClick={() => setBag(updateBagQuantity(index, (Number(item.quantity) || 1) - 1))} aria-label={`Reducir cantidad de ${item.name}`}><Minus size={13} /></button><span>{String(Number(item.quantity) || 1).padStart(2, '0')}</span><button type="button" onClick={() => setBag(updateBagQuantity(index, (Number(item.quantity) || 1) + 1))} aria-label={`Aumentar cantidad de ${item.name}`}><Plus size={13} /></button></div></div></div>
           </article>) : <div className="cart-empty"><h2>Tu bolsa está esperando una nueva prenda.</h2><a href="/catalogo.html">Explorar catálogo <span aria-hidden="true">→</span></a></div>}
         </section>
         <aside className="cart-summary" aria-label="Resumen del pedido">
-          <h2>Resumen del pedido</h2>
+          <div className="cart-summary-heading"><h2>Resumen</h2><label>Moneda<select value={currency} onChange={(event) => changeCurrency(event.target.value)} aria-label="Elegir moneda"><option value="PEN">PEN · S/</option><option value="USD">USD · $</option></select></label></div>
+          <div className="cart-summary-card">
+          <div className="cart-summary-row"><span>Prendas</span><span>{bag.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0)}</span></div>
           <div className="cart-summary-row"><span>Subtotal</span><span>{formatSubtotal()}</span></div>
           <div className="cart-summary-row"><span>Envío</span><span>A coordinar</span></div>
           <div className="cart-summary-total"><strong>Total referencial</strong><strong>{formatSubtotal()}</strong></div>
+          </div>
           {bag.length > 0 && <a className="cart-checkout" href={checkoutHref} target="_blank" rel="noreferrer">Continuar por WhatsApp</a>}
+          <div className="cart-payment-methods"><p>Métodos de pago</p><div className="cart-payment-logos"><span><img src="/yape.svg" alt="Yape" /></span><span><img src="/visa.svg" alt="Visa" /></span><span><img src="/mastercard.svg" alt="Mastercard" /></span></div><small>El pago se coordina por WhatsApp.</small></div>
         </aside>
       </div>
     </main>

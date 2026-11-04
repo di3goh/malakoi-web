@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 
-export default function useSmoothScroll() {
+export default function useSmoothScroll(enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mobileViewport = window.matchMedia('(max-width: 800px)');
     let smoother;
@@ -51,5 +52,5 @@ export default function useSmoothScroll() {
       mobileViewport.removeEventListener('change', syncSmoother);
       smoother?.kill();
     };
-  }, []);
+  }, [enabled]);
 }

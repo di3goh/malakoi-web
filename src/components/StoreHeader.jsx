@@ -18,7 +18,7 @@ export { SocialLinks };
 const HEADER_LINKS = [['CATÁLOGO', '/catalogo.html', 'catalog'], ['NOSOTROS', '/nosotros.html', 'about'], ['ENVÍOS', '/contacto.html', 'shipping']];
 
 export default function StoreHeader({ active = 'home', home = false }) {
-  useSmoothScroll();
+  useSmoothScroll(active !== 'catalog' && active !== 'cart');
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('malakoiTheme') === 'dark');

@@ -24,3 +24,18 @@ export function removeBagItem(index) {
   window.dispatchEvent(new CustomEvent(BAG_UPDATED_EVENT, { detail: { removed: true } }));
   return bag;
 }
+
+export function updateBagQuantity(index, quantity) {
+  const bag = readBag();
+  if (!bag[index]) return bag;
+  bag[index] = { ...bag[index], quantity: Math.max(1, quantity) };
+  localStorage.setItem('malakoiBag', JSON.stringify(bag));
+  window.dispatchEvent(new CustomEvent(BAG_UPDATED_EVENT, { detail: { updated: true } }));
+  return bag;
+}
+
+export function clearBag() {
+  localStorage.setItem('malakoiBag', JSON.stringify([]));
+  window.dispatchEvent(new CustomEvent(BAG_UPDATED_EVENT, { detail: { removed: true } }));
+  return [];
+}

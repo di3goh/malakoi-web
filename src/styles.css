@@ -100,9 +100,11 @@ html[data-theme="dark"] .site-footer{border:0;border-radius:18px 18px 0 0;overfl
 .site-footer-social a{width:32px;height:32px;display:grid;place-items:center;border:1px solid #e3e2de;border-radius:50%}
 .site-footer-social a:hover{background:#171715;color:#fff}
 .site-footer-social svg{width:15px;height:15px}
-.site-footer-bottom{position:relative;min-height:190px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:20px 0 0;border-top:1px solid #e6e5e0}
+.site-footer-bottom{position:relative;min-height:190px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:20px 0 0;border:0}
 .site-footer-bottom small{position:relative;z-index:1;color:#77766f;font-size:11px}
 .site-footer-bottom>span{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);color:#17171518;font-size:clamp(76px,14vw,180px);font-weight:900;line-height:.95;letter-spacing:-.035em;white-space:nowrap;pointer-events:none}
+.footer-claims-placeholder{display:flex;align-items:center;gap:10px;margin-top:12px;color:#77766f;font-size:10px}.footer-claims-placeholder img{display:block;width:80px;height:auto}.footer-claims-placeholder span{font-size:10px}html[data-theme="dark"] .footer-claims-placeholder img{filter:brightness(0) invert(.8)}html[data-theme="dark"] .footer-claims-placeholder{color:#b8b8bd}
+.site-footer-main{grid-template-columns:1.15fr 1fr 1fr 1.2fr;gap:30px}.footer-legal-pending{display:block;color:inherit;font-size:13px}.footer-legal-pending small{display:block;margin-top:3px;color:#85847e;font-size:10px}@media(max-width:700px){.site-footer-main{grid-template-columns:1fr 1fr}.site-footer-contact{grid-column:auto}}@media(max-width:400px){.site-footer-main{grid-template-columns:1fr}.site-footer-contact{grid-column:auto}}
 html[data-theme="dark"] .site-footer{background:#19191c;color:#f2f2f2;border:0;border-radius:18px 18px 0 0;overflow:hidden}
 html[data-theme="dark"] .site-footer-column h2,html[data-theme="dark"] .site-footer-branding p,html[data-theme="dark"] .site-footer-contact p,html[data-theme="dark"] .site-footer-bottom small{color:#b8b8bd}
 html[data-theme="dark"] .site-footer-column>a:hover{color:#fff}
@@ -455,6 +457,20 @@ html{scroll-behavior:auto;scroll-padding-top:90px}
 .catalog-product-link{display:block;color:inherit}
 .catalog-product-link:focus-visible{outline:3px solid #315de8;outline-offset:3px}
 .catalog-product-link .product-image{cursor:pointer}
+
+/* Subtle, consistent header hover states on light surfaces. */
+html:not([data-theme="dark"]) .shop-header .header-actions .icon-link,
+html:not([data-theme="dark"]) .shop-header .header-actions .bag-link,
+html:not([data-theme="dark"]) .shop-header .header-actions .theme-toggle,
+html:not([data-theme="dark"]) .home-header.is-scrolled .header-actions .icon-link,
+html:not([data-theme="dark"]) .home-header.is-scrolled .header-actions .bag-link,
+html:not([data-theme="dark"]) .home-header.is-scrolled .header-actions .theme-toggle{border-radius:10px;transition:background-color .2s,color .2s}
+html:not([data-theme="dark"]) .shop-header .header-actions .icon-link:hover,
+html:not([data-theme="dark"]) .shop-header .header-actions .bag-link:hover,
+html:not([data-theme="dark"]) .shop-header .header-actions .theme-toggle:hover,
+html:not([data-theme="dark"]) .home-header.is-scrolled .header-actions .icon-link:hover,
+html:not([data-theme="dark"]) .home-header.is-scrolled .header-actions .bag-link:hover,
+html:not([data-theme="dark"]) .home-header.is-scrolled .header-actions .theme-toggle:hover{background:#ececea;color:#171715;border-color:transparent;opacity:1}
 .home-product-swatches[aria-label]{display:inline-flex}
 .home-product-swatch[aria-hidden="true"]{pointer-events:none}
 .home-hero-pagination{gap:4px}

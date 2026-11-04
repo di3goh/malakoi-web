@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowRight, ChevronDown, ChevronRight, Heart, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, Heart, Search, X, SlidersHorizontal } from 'lucide-react';
 import StoreHeader from './components/StoreHeader.jsx';
 import StoreFooter from './components/StoreFooter.jsx';
 import useScrollReveal from './useScrollReveal.js';
@@ -12,27 +12,30 @@ import './catalog.css';
 
 const allProducts = [...products, ...lowerProducts];
 const productHref = (name) => name === 'KIMONO JACKET' ? '/kimono-jacket.html' : `/producto-${encodeURIComponent(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''))}.html`;
-const filters = [
-  ['all', 'Todas las prendas'], ['CHAQUETAS', 'Chaquetas'], ['DENIM', 'Denim'],
-  ['PANTALONES', 'Pantalones'], ['CAMISAS', 'Camisas'], ['BÁSICOS', 'Tops'], ['POLOS', 'Polos'],
-];
+const categories = [...new Set(allProducts.map((product) => product.category))];
+const categoryLabel = (category) => ({ CHAQUETAS: 'Chaquetas', DENIM: 'Denim', PANTALONES: 'Pantalones', CAMISAS: 'Camisas', BÁSICOS: 'Básicos', POLOS: 'Polos', ESENCIALES: 'Esenciales', 'CAPAS LIGERAS': 'Capas ligeras' }[category] || category);
 
 function Catalog() {
   useScrollReveal();
   const [category, setCategory] = useState('all');
   const [sort, setSort] = useState('featured');
   const [query, setQuery] = useState('');
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(250);
+  const [openSections, setOpenSections] = useState({ category: true, price: true });
   const [saved, setSaved] = useState([]);
   const [selected, setSelected] = useState(null);
   const [currency, setCurrency] = useState(readCurrency);
   const setStoreCurrency = (value) => { setCurrency(value); localStorage.setItem('malakoiCurrency', value); };
 
   const visibleProducts = useMemo(() => {
-    const list = allProducts.filter((product) => (category === 'all' || product.category === category) && product.name.toLowerCase().includes(query.toLowerCase()));
+    const list = allProducts.filter((product) => (category === 'all' || product.category === category) && product.name.toLowerCase().includes(query.toLowerCase()) && (product.price || 145) >= minPrice && (maxPrice === 250 || (product.price || 145) <= maxPrice));
     if (sort === 'az') list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'newest') list.reverse();
     return list;
-  }, [category, sort, query]);
+  }, [category, sort, query, minPrice, maxPrice]);
+
+  const toggleSection = (section) => setOpenSections((current) => ({ ...current, [section]: !current[section] }));
 
   useEffect(() => {
     const closeOnEscape = (event) => { if (event.key === 'Escape') setSelected(null); };
@@ -51,22 +54,38 @@ function Catalog() {
     <StoreHeader active="catalog" />
     <main id="contenido" className="catalog-main" tabIndex={-1}>
       <div className="catalog-breadcrumb"><a href="/">Inicio</a><ChevronRight size={14} aria-hidden="true" /><span>Catálogo</span></div>
-      <section className="catalog-intro" aria-labelledby="catalog-title">
-        <div><h1 id="catalog-title">Catálogo</h1><p className="catalog-subtitle">Prendas para moverte y vestir a tu manera.</p></div>
-        <label className="sort-control"><span>Ordenar por</span><span className="select-wrap"><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Ordenar productos"><option value="featured">Recomendados</option><option value="newest">Más recientes</option><option value="az">Nombre A–Z</option></select><ChevronDown size={15} aria-hidden="true" /></span></label>
-      </section>
       <section className="catalog-tools" aria-label="Filtrar catálogo">
-        <div className="filter-row">{filters.map(([value, label]) => <button key={value} type="button" className={`catalog-filter ${category === value ? 'active' : ''}`} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>)}</div>
-        <label className="catalog-search"><Search size={17} strokeWidth={1.8} aria-hidden="true" /><input aria-label="Buscar por nombre de prenda" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar…" /></label>
-      </section>
-      <div className="catalog-results"><p>{visibleProducts.length} prendas</p><div className="catalog-price-tools"><label htmlFor="catalog-currency">Moneda</label><select id="catalog-currency" value={currency} onChange={(event) => setStoreCurrency(event.target.value)} aria-label="Elegir moneda"><option value="PEN">PEN · S/</option><option value="USD">USD · $</option></select><span className="currency-note">USD referencial</span></div></div>
-      <section className="product-grid catalog-product-grid" aria-label="Productos del catálogo">
+        <aside className="catalog-sidebar" aria-label="Filtros de productos">
+          <div className="catalog-filter-heading"><SlidersHorizontal size={17} aria-hidden="true"/><h2>Filtrar productos</h2><button type="button" onClick={() => { setCategory('all'); setMinPrice(0); setMaxPrice(250); setQuery(''); }} aria-label="Limpiar filtros">Limpiar</button></div>
+          <section className="catalog-filter-section catalog-sort-section">
+            <label className="catalog-filter-section-title" htmlFor="catalog-sort">Ordenar por</label>
+            <span className="catalog-sort-select-wrap"><select id="catalog-sort" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Recomendados</option><option value="newest">Más recientes</option><option value="az">Nombre A–Z</option></select><ChevronDown size={15} aria-hidden="true" /></span>
+          </section>
+          <section className="catalog-filter-section">
+            <button type="button" className="catalog-filter-section-title" aria-expanded={openSections.category} onClick={() => toggleSection('category')}><span>Categoría</span><ChevronDown size={17} className={openSections.category ? 'is-open' : ''} /></button>
+            {openSections.category && <div className="catalog-category-list"><label className="catalog-category-option"><input type="radio" name="catalog-category" checked={category === 'all'} onChange={() => setCategory('all')} /><span>Todas las prendas</span><small>{allProducts.length}</small></label>{categories.map((item) => <label className="catalog-category-option" key={item}><input type="radio" name="catalog-category" checked={category === item} onChange={() => setCategory(item)} /><span>{categoryLabel(item)}</span><small>{allProducts.filter((product) => product.category === item).length}</small></label>)}</div>}
+          </section>
+          <section className="catalog-filter-section catalog-price-section">
+            <button type="button" className="catalog-filter-section-title" aria-expanded={openSections.price} onClick={() => toggleSection('price')}><span>Precio</span><ChevronDown size={17} className={openSections.price ? 'is-open' : ''} /></button>
+            {openSections.price && <div className="catalog-range-wrap"><div className="catalog-range-inputs"><input aria-label="Precio mínimo en soles" type="range" min="0" max="250" step="5" value={minPrice} onChange={(event) => setMinPrice(Math.min(Number(event.target.value), maxPrice))} /><input aria-label="Precio máximo en soles" type="range" min="0" max="250" step="5" value={maxPrice} onChange={(event) => setMaxPrice(Math.max(Number(event.target.value), minPrice))} /></div><div className="catalog-range-label"><span>Rango:</span><strong>S/ {minPrice} – S/ {maxPrice === 250 ? '250+' : maxPrice}</strong></div></div>}
+          </section>
+          <section className="catalog-filter-section catalog-sort-section">
+            <label className="catalog-filter-section-title" htmlFor="catalog-currency">Moneda</label>
+            <span className="catalog-sort-select-wrap"><select id="catalog-currency" value={currency} onChange={(event) => setStoreCurrency(event.target.value)}><option value="PEN">PEN · S/</option><option value="USD">USD · $</option></select><ChevronDown size={15} aria-hidden="true" /></span><small className="catalog-currency-note">USD referencial · filtro de precio en soles</small>
+          </section>
+        </aside>
+        <div className="catalog-listing">
+          <div className="catalog-listing-tools"><label className="catalog-search"><Search size={17} strokeWidth={1.8} aria-hidden="true" /><input aria-label="Buscar por nombre de prenda" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar prendas…" /></label></div>
+          <div className="catalog-results"><p>{visibleProducts.length} {visibleProducts.length === 1 ? 'prenda' : 'prendas'}</p></div>
+          <section className="product-grid catalog-product-grid" aria-label="Productos del catálogo">
         {visibleProducts.map((product) => <article className="product-card catalog-product-card" data-reveal key={product.name}>
           <a className="catalog-product-link" href={productHref(product.name)}><span className="product-image catalog-image-button"><img src={product.image} alt={product.alt} loading="lazy" decoding="async" /></span>
           <div className="product-info"><p className="product-category">{product.category}</p><h2>{product.name}</h2><div className="product-bottom"><div className="swatches" role="img" aria-label={`Colores disponibles: ${product.colors.map((color) => color.name).join(', ')}`}>{product.colors.map((color) => <span className="swatch" key={color.name} aria-hidden="true" style={{ '--swatch': color.value }} />)}</div><span className="price">{formatProductPrice(product.price || 145, currency, product.usdPrice)}</span></div></div></a>
           <button className={`save-button ${saved.includes(product.name) ? 'is-saved' : ''}`} type="button" aria-label={`${saved.includes(product.name) ? 'Quitar de' : 'Añadir a'} favoritos: ${product.name}`} aria-pressed={saved.includes(product.name)} onClick={() => toggleSaved(product.name)}><Heart size={18} fill={saved.includes(product.name) ? 'currentColor' : 'none'} /></button>
         </article>)}
-        {visibleProducts.length === 0 && <p className="catalog-empty">No encontramos prendas con ese nombre.</p>}
+        {visibleProducts.length === 0 && <p className="catalog-empty">No encontramos prendas con esos filtros.</p>}
+          </section>
+        </div>
       </section>
     </main>
     <StoreFooter />
