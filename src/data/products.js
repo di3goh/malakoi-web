@@ -1,3 +1,24 @@
+export const catalogProducts = [
+  {
+    name: 'DENIM JACKET',
+    category: 'DENIM',
+    image: '/assets/images/denim-jacker-blue.png',
+    alt: 'Denim Jacket azul de denim rígido con cierre frontal',
+    price: 125,
+    description: 'Chaqueta de denim rígido de 10 onzas con cierre frontal.',
+    material: 'Denim 10 onzas (rígido)',
+    sizes: ['Estándar', 'L'],
+    sizeMeasurements: [
+      { size: 'Estándar', length: 59, width: 58, sleeve: 60, shoulder: 15 },
+      { size: 'L', length: 64, width: 62, sleeve: 63, shoulder: 17 },
+    ],
+    colors: [
+      { name: 'Azul', value: '#34435d', image: '/assets/images/denim-jacker-blue.png' },
+      { name: 'Negro', value: '#171719', image: '/assets/images/denim-jacker-black.png' },
+    ],
+  },
+];
+
 export const products = [
   { name: 'KIMONO JACKET', category: 'CHAQUETAS', image: '/assets/images/kimono-jacket-black.jpg', alt: 'Kimono Jacket negra de denim raw con bolsillos amplios', price: 145, description: 'Chaqueta unisex de raw denim, con corte amplio y cierre frontal de broches.', sizes: ['Estándar', 'L'], measurements: 'Estándar: largo 60 cm · ancho 63 cm. Talla L: largo 65 cm · ancho 64 cm.', colors: [{ name: 'Negro', value: '#171717', image: '/assets/images/kimono-jacket-black.jpg' }, { name: 'Azul', value: '#334967', image: '/assets/images/kimono-jacket-black.jpg' }] },
   { name: 'J-JACKET', category: 'ESENCIALES', image: '/2.jpg', alt: 'J-Jacket de raw denim rígido en corte boxy oversize', price: 122, description: 'Casaca de raw denim rígido inspirada en el estilo japandi. Fit boxy oversize.', sizes: ['S', 'M', 'L'], measurements: 'Talla S: largo 57 cm · ancho 60 cm · hombro 18 cm · manga 55 cm. Talla M: largo 59 cm · ancho 62 cm · hombro 18 cm · manga 58 cm. Talla L: largo 63 cm · ancho 65 cm · hombro 19 cm · manga 60 cm.', colors: [{ name: 'Azul madera', value: '#25334d', image: '/assets/images/j-jacket-blue-wood.jpg' }, { name: 'Plomo', value: '#878787', image: '/assets/images/j-jacket-gray.jpg' }, { name: 'Verde olivo', value: '#555747', image: '/assets/images/j-jacket-olive.jpg' }, { name: 'Café', value: '#49362c', image: '/assets/images/j-jacket-brown.jpg', price: 138 }, { name: 'Negro', value: '#222326', image: '/assets/images/j-jacket-black.jpg' }] },

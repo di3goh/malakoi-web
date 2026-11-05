@@ -4,13 +4,13 @@ import { ArrowRight, ChevronDown, ChevronRight, Heart, Search, X, SlidersHorizon
 import StoreHeader from './components/StoreHeader.jsx';
 import StoreFooter from './components/StoreFooter.jsx';
 import useScrollReveal from './useScrollReveal.js';
-import { products, lowerProducts } from './data/products.js';
+import { products, lowerProducts, catalogProducts } from './data/products.js';
 import { addBagItem } from './data/bag.js';
 import { formatProductPrice, readCurrency } from './data/currency.js';
 import './styles.css';
 import './catalog.css';
 
-const allProducts = [...products, ...lowerProducts];
+const allProducts = [...catalogProducts, ...products, ...lowerProducts];
 const productHref = (name) => name === 'KIMONO JACKET' ? '/kimono-jacket.html' : `/producto-${encodeURIComponent(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''))}.html`;
 const categories = [...new Set(allProducts.map((product) => product.category))];
 const categoryLabel = (category) => ({ CHAQUETAS: 'Chaquetas', DENIM: 'Denim', PANTALONES: 'Pantalones', CAMISAS: 'Camisas', BÁSICOS: 'Básicos', POLOS: 'Polos', ESENCIALES: 'Esenciales', 'CAPAS LIGERAS': 'Capas ligeras' }[category] || category);
@@ -76,6 +76,11 @@ function Catalog() {
         </aside>
         <div className="catalog-listing">
           <div className="catalog-listing-tools"><label className="catalog-search"><Search size={17} strokeWidth={1.8} aria-hidden="true" /><input aria-label="Buscar por nombre de prenda" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar prendas…" /></label></div>
+          <div className="catalog-mobile-selects" aria-label="Filtros de productos">
+            <div className="catalog-mobile-select"><select aria-label="Ordenar por" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Ordenar por</option><option value="newest">Más recientes</option><option value="az">Nombre A–Z</option></select><ChevronDown size={15} aria-hidden="true" /></div>
+            <div className="catalog-mobile-select"><select aria-label="Categoría" value={category} onChange={(event) => setCategory(event.target.value)}><option value="all">Categoría</option>{categories.map((item) => <option key={item} value={item}>{categoryLabel(item)}</option>)}</select><ChevronDown size={15} aria-hidden="true" /></div>
+            <div className={'catalog-mobile-select catalog-mobile-price' + (maxPrice < 250 || minPrice > 0 ? ' is-active' : '')}><select aria-label="Precio máximo en soles" value={maxPrice} onChange={(event) => { setMinPrice(0); setMaxPrice(Number(event.target.value)); }}><option value="250">Precio</option>{![100,150,200,250].includes(maxPrice) && <option value={maxPrice}>Hasta S/ {maxPrice}</option>}<option value="100">Hasta S/ 100</option><option value="150">Hasta S/ 150</option><option value="200">Hasta S/ 200</option></select><ChevronDown size={15} aria-hidden="true" /></div>
+          </div>
           <div className="catalog-results"><p>{visibleProducts.length} {visibleProducts.length === 1 ? 'prenda' : 'prendas'}</p></div>
           <section className="product-grid catalog-product-grid" aria-label="Productos del catálogo">
         {visibleProducts.map((product) => <article className="product-card catalog-product-card" data-reveal key={product.name}>

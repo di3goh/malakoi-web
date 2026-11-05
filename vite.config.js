@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
-import { products, lowerProducts } from './src/data/products.js';
+import { products, lowerProducts, catalogProducts } from './src/data/products.js';
 
 const siteUrl = 'https://malakoi.web-vercel.app';
-const allProducts = [...products, ...lowerProducts];
+const allProducts = [...catalogProducts, ...products, ...lowerProducts];
 const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const escapeHtml = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
