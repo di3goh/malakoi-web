@@ -3,6 +3,8 @@
 .catalog-intro .eyebrow{display:none}
 .catalog-filter{background:transparent}.catalog-filter:hover,.catalog-filter.active{background:#171715}
 .save-button{transition:color .24s ease,background-color .24s ease,transform .28s cubic-bezier(.2,.8,.25,1)}.save-button svg{transition:transform .28s cubic-bezier(.2,.8,.25,1),fill .22s ease}.save-button:hover{transform:scale(1.06)}.save-button:active{transform:scale(.92)}.save-button.is-saved svg{animation:favorite-pop .38s cubic-bezier(.2,.8,.25,1)}@keyframes favorite-pop{0%{transform:scale(.75)}55%{transform:scale(1.24)}100%{transform:scale(1)}}
+.catalog-new-badge{position:absolute;top:13px;left:13px;z-index:1;padding:10px 13px;border-radius:9px;background:#fff;color:#171715;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em}
+html[data-theme="dark"] .catalog-new-badge{background:#242426;color:#fff}
 .catalog-intro,.catalog-tools{border:0!important;box-shadow:none;padding-top:12px;padding-bottom:12px}.catalog-intro{padding-bottom:14px}.catalog-tools{gap:24px}.catalog-search{display:flex;align-items:center}.catalog-search input{width:270px;min-height:44px;padding:0 14px;border:1px solid #e2e2e2;border-radius:7px;background:#fff;color:#171715;font:13px Inter,system-ui,sans-serif;box-shadow:0 1px 3px #00000008;outline-offset:3px}.catalog-search input::placeholder{color:#858585}.catalog-search input:focus{border-color:#777;outline:2px solid #17171520}
 @media(max-width:900px){.catalog-search{width:100%}.catalog-search input{width:100%}}
 @media(prefers-reduced-motion:reduce){.save-button,.save-button svg{transition:none!important}.save-button.is-saved svg{animation:none!important}}
@@ -181,4 +183,17 @@ html[data-theme="dark"] .catalog-sidebar{background:#17171a;border-color:transpa
 @media(min-width:420px) and (max-width:650px){
  .catalog-mobile-selects{grid-template-columns:repeat(3,minmax(0,1fr))}
  .catalog-mobile-price,.catalog-mobile-price.is-active{display:block;grid-column:auto}
+}
+
+/* Keep the filters visible while the product listing scrolls. */
+@media(min-width:651px){
+ .catalog-tools > .catalog-sidebar{position:sticky!important;top:90px;align-self:start;max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none}
+ .catalog-tools > .catalog-sidebar::-webkit-scrollbar{display:none}
+}
+
+@media(max-width:650px){
+ .catalog-product-card .product-bottom{align-items:flex-start;flex-direction:column;gap:8px}
+ .catalog-product-card .price.price-pair{justify-content:flex-start;flex-wrap:nowrap;gap:6px;padding:0;background:transparent;white-space:nowrap}
+ .catalog-product-card .price .original-price{font-size:10px;font-weight:400}
+ .catalog-product-card .price > span{font-size:14px;font-weight:800}
 }

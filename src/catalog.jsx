@@ -4,19 +4,21 @@ import { ArrowRight, ChevronDown, ChevronRight, Heart, Search, X, SlidersHorizon
 import StoreHeader from './components/StoreHeader.jsx';
 import StoreFooter from './components/StoreFooter.jsx';
 import useScrollReveal from './useScrollReveal.js';
-import { products, lowerProducts, catalogProducts } from './data/products.js';
+import useAvailability, { isAvailable } from './useAvailability.js';
+import { products, lowerProducts, catalogProducts, getProductPricing } from './data/products.js';
 import { addBagItem } from './data/bag.js';
 import { formatProductPrice, readCurrency } from './data/currency.js';
 import './styles.css';
 import './catalog.css';
 
-const allProducts = [...catalogProducts, ...products, ...lowerProducts];
+const allProducts = [...catalogProducts, ...products, ...lowerProducts].sort((a, b) => Number(a.name === 'PARACHUTE JOGGER V1') - Number(b.name === 'PARACHUTE JOGGER V1'));
 const productHref = (name) => name === 'KIMONO JACKET' ? '/kimono-jacket.html' : `/producto-${encodeURIComponent(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''))}.html`;
 const categories = [...new Set(allProducts.map((product) => product.category))];
 const categoryLabel = (category) => ({ CHAQUETAS: 'Chaquetas', DENIM: 'Denim', PANTALONES: 'Pantalones', CAMISAS: 'Camisas', BÁSICOS: 'Básicos', POLOS: 'Polos', ESENCIALES: 'Esenciales', 'CAPAS LIGERAS': 'Capas ligeras' }[category] || category);
 
 function Catalog() {
   useScrollReveal();
+  const availability = useAvailability();
   const [category, setCategory] = useState('all');
   const [sort, setSort] = useState('featured');
   const [query, setQuery] = useState('');
@@ -29,11 +31,11 @@ function Catalog() {
   const setStoreCurrency = (value) => { setCurrency(value); localStorage.setItem('malakoiCurrency', value); };
 
   const visibleProducts = useMemo(() => {
-    const list = allProducts.filter((product) => (category === 'all' || product.category === category) && product.name.toLowerCase().includes(query.toLowerCase()) && (product.price || 145) >= minPrice && (maxPrice === 250 || (product.price || 145) <= maxPrice));
+    const list = allProducts.filter((product) => isAvailable(availability, product.name) && (category === 'all' || product.category === category) && product.name.toLowerCase().includes(query.toLowerCase()) && getProductPricing(product).price >= minPrice && (maxPrice === 250 || getProductPricing(product).price <= maxPrice));
     if (sort === 'az') list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'newest') list.reverse();
     return list;
-  }, [category, sort, query, minPrice, maxPrice]);
+  }, [category, sort, query, minPrice, maxPrice, availability]);
 
   const toggleSection = (section) => setOpenSections((current) => ({ ...current, [section]: !current[section] }));
 
@@ -45,7 +47,8 @@ function Catalog() {
 
   const addToBag = () => {
     if (!selected) return;
-    addBagItem({ name: selected.name, price: `S/ ${selected.price || 145}.00`, usdPrice: selected.usdPrice, image: selected.image, quantity: 1 });
+    const pricing = getProductPricing(selected);
+    addBagItem({ name: selected.name, price: `S/ ${pricing.price}.00`, usdPrice: pricing.usdPrice, image: selected.image, quantity: 1 });
     setSelected(null);
   };
   const toggleSaved = (name) => setSaved((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
@@ -85,7 +88,8 @@ function Catalog() {
           <section className="product-grid catalog-product-grid" aria-label="Productos del catálogo">
         {visibleProducts.map((product) => <article className="product-card catalog-product-card" data-reveal key={product.name}>
           <a className="catalog-product-link" href={productHref(product.name)}><span className="product-image catalog-image-button"><img src={product.image} alt={product.alt} loading="lazy" decoding="async" /></span>
-          <div className="product-info"><p className="product-category">{product.category}</p><h2>{product.name}</h2><div className="product-bottom"><div className="swatches" role="img" aria-label={`Colores disponibles: ${product.colors.map((color) => color.name).join(', ')}`}>{product.colors.map((color) => <span className="swatch" key={color.name} aria-hidden="true" style={{ '--swatch': color.value }} />)}</div><span className="price">{formatProductPrice(product.price || 145, currency, product.usdPrice)}</span></div></div></a>
+          <div className="product-info"><p className="product-category">{product.category}</p><h2>{product.name}</h2><div className="product-bottom"><div className="swatches" role="img" aria-label={`Colores disponibles: ${product.colors.map((color) => color.name).join(', ')}`}>{product.colors.map((color) => <span className="swatch" key={color.name} aria-hidden="true" style={{ '--swatch': color.value }} />)}</div><span className="price price-pair">{getProductPricing(product).original && <del className="original-price">{formatProductPrice(getProductPricing(product).original, currency)}</del>}<span>{formatProductPrice(getProductPricing(product).price, currency, getProductPricing(product).usdPrice)}</span></span></div></div></a>
+          {product.isNew && <span className="catalog-new-badge">NUEVO</span>}
           <button className={`save-button ${saved.includes(product.name) ? 'is-saved' : ''}`} type="button" aria-label={`${saved.includes(product.name) ? 'Quitar de' : 'Añadir a'} favoritos: ${product.name}`} aria-pressed={saved.includes(product.name)} onClick={() => toggleSaved(product.name)}><Heart size={18} fill={saved.includes(product.name) ? 'currentColor' : 'none'} /></button>
         </article>)}
         {visibleProducts.length === 0 && <p className="catalog-empty">No encontramos prendas con esos filtros.</p>}
@@ -94,7 +98,7 @@ function Catalog() {
       </section>
     </main>
     <StoreFooter />
-    {selected && <div className="catalog-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}><section className="catalog-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="catalog-modal-close" type="button" aria-label="Cerrar detalles" onClick={() => setSelected(null)}><X /></button><img src={selected.image} alt={selected.alt} /><div className="catalog-modal-copy"><p className="eyebrow">{selected.category}</p><h2 id="modal-title">{selected.name}</h2><p>Una prenda Malakoi para acompañarte temporada tras temporada.</p><strong>{formatProductPrice(selected.price || 145, currency, selected.usdPrice)}</strong><button className="catalog-add-button" type="button" onClick={addToBag}>Añadir a la bolsa <ArrowRight size={16} /></button></div></section></div>}
+    {selected && <div className="catalog-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}><section className="catalog-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="catalog-modal-close" type="button" aria-label="Cerrar detalles" onClick={() => setSelected(null)}><X /></button><img src={selected.image} alt={selected.alt} /><div className="catalog-modal-copy"><p className="eyebrow">{selected.category}</p><h2 id="modal-title">{selected.name}</h2><p>Una prenda Malakoi para acompañarte temporada tras temporada.</p><strong className="price-pair">{getProductPricing(selected).original && <del className="original-price">{formatProductPrice(getProductPricing(selected).original, currency)}</del>}<span>{formatProductPrice(getProductPricing(selected).price, currency, getProductPricing(selected).usdPrice)}</span></strong><button className="catalog-add-button" type="button" onClick={addToBag}>Añadir a la bolsa <ArrowRight size={16} /></button></div></section></div>}
   </>;
 }
 

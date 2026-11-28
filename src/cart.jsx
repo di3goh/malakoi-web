@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import StoreHeader from './components/StoreHeader.jsx';
 import StoreFooter from './components/StoreFooter.jsx';
+import WhatsAppOrderForm from './components/WhatsAppOrderForm.jsx';
+import useAvailability, { isAvailable } from './useAvailability.js';
 import { clearBag, readBag, removeBagItem, updateBagQuantity } from './data/bag.js';
 import { formatPrice, formatProductPrice, readCurrency, USD_RATE } from './data/currency.js';
 import './styles.css';
@@ -11,14 +13,15 @@ import './cart.css';
 const getUnitPrice = (item) => Number.parseFloat(String(item.price || '').replace(/[^\d.]/g, '')) || 0;
 
 function CartPage() {
+  const availability = useAvailability();
   const [bag, setBag] = useState(readBag);
   const [currency, setCurrency] = useState(readCurrency);
+  const [orderOpen, setOrderOpen] = useState(false);
+  const unavailable = bag.some((item) => !isAvailable(availability, item.name, item.color, item.size));
   const subtotal = useMemo(() => bag.reduce((sum, item) => sum + getUnitPrice(item) * (Number(item.quantity) || 1), 0), [bag]);
   const subtotalUsd = useMemo(() => bag.reduce((sum, item) => sum + (item.usdPrice == null ? getUnitPrice(item) * USD_RATE : Number(item.usdPrice)) * (Number(item.quantity) || 1), 0), [bag]);
   const formatItemTotal = (item) => formatProductPrice(getUnitPrice(item) * (Number(item.quantity) || 1), currency, item.usdPrice == null ? undefined : Number(item.usdPrice) * (Number(item.quantity) || 1));
   const formatSubtotal = () => currency === 'USD' ? `$ ${subtotalUsd.toFixed(2)}` : formatPrice(subtotal, currency);
-  const orderText = `Hola Malakoi, quiero coordinar este pedido:\n${bag.map((item) => `• ${item.name}${item.color ? `, ${item.color}` : ''}${item.size ? `, talla ${item.size}` : ''} × ${Number(item.quantity) || 1} — ${formatItemTotal(item)}`).join('\n')}\nTotal referencial: ${formatSubtotal()}`;
-  const checkoutHref = `https://wa.me/51906575746?text=${encodeURIComponent(orderText)}`;
   const removeItem = (index) => setBag(removeBagItem(index));
   const changeCurrency = (value) => {
     setCurrency(value);
@@ -46,12 +49,14 @@ function CartPage() {
           <div className="cart-summary-row"><span>Envío</span><span>A coordinar</span></div>
           <div className="cart-summary-total"><strong>Total referencial</strong><strong>{formatSubtotal()}</strong></div>
           </div>
-          {bag.length > 0 && <a className="cart-checkout" href={checkoutHref} target="_blank" rel="noreferrer">Continuar por WhatsApp</a>}
+          {unavailable && <p>Una prenda de tu bolsa ya no está disponible. Retírala para continuar.</p>}
+          {bag.length > 0 && <button type="button" className="cart-checkout" disabled={unavailable} onClick={() => setOrderOpen(true)}>Continuar por WhatsApp</button>}
           <div className="cart-payment-methods"><p>Métodos de pago</p><div className="cart-payment-logos"><span><img src="/yape.svg" alt="Yape" /></span><span><img src="/visa.svg" alt="Visa" /></span><span><img src="/mastercard.svg" alt="Mastercard" /></span></div><small>El pago se coordina por WhatsApp.</small></div>
         </aside>
       </div>
     </main>
     <StoreFooter />
+    {orderOpen && !unavailable && <WhatsAppOrderForm onClose={() => setOrderOpen(false)} currency={currency} item={{ subtotalPen: subtotal, subtotalUsd, total: formatSubtotal() }} items={bag.map((entry) => ({ name: entry.name, color: entry.color, size: entry.size, quantity: Number(entry.quantity) || 1, total: formatItemTotal(entry) }))} />}
   </>;
 }
 

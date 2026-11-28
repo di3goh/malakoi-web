@@ -2,6 +2,7 @@
 .announcement-message{margin:0;flex:1;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .announcement-message span{color:#fff;margin-left:5px}
 .social-links{display:flex;align-items:center;gap:14px;flex:none;margin-left:auto;color:#fff}
+.announcement.announcement-social-only{justify-content:center}.announcement.announcement-social-only .social-links{margin-left:0}
 .social-links a{width:19px;height:19px;display:grid;place-items:center;transition:opacity .2s,transform .2s}
 .social-links a:hover{opacity:.7;transform:translateY(-2px)}.social-links svg{width:17px;height:17px;display:block}
 .site-header{height:76px;background:#fff;position:sticky;top:0;z-index:10;display:flex;align-items:center;padding:0 5vw;border-bottom:1px solid #deddd7}
@@ -69,3 +70,70 @@ html[data-theme="dark"] .bag-confirmation{background:#28392b;color:#d9f0dc}
   html[data-theme="dark"] .site-header .menu-toggle{color:#f4f4f4!important}
   html[data-theme="dark"] .site-header .menu-toggle svg{stroke:currentColor}
 }
+
+.black-friday-bar{position:fixed;inset:0 0 auto;z-index:120;height:42px;padding:0 clamp(18px,3.1vw,48px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 20px;align-items:center;gap:clamp(10px,1.3vw,20px);background:#050505;color:#fff;font-family:Inter,Arial,sans-serif}
+.black-friday-copy{margin:0;justify-self:center;font-size:clamp(10px,.82vw,13px);font-weight:400;white-space:nowrap}
+.black-friday-copy strong{font-weight:800}
+.black-friday-copy>.black-friday-dates{color:#ff363b}
+.black-friday-countdown{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.black-friday-label{margin-right:3px;font-size:clamp(10px,.8vw,12px);font-weight:700}
+.black-friday-unit{height:31px;min-width:58px;padding:0 7px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #a4282b;background:#23090a;font-size:17px;line-height:1;font-variant-numeric:tabular-nums}
+.black-friday-unit strong{font-weight:800}
+.black-friday-unit small{font-size:12px;font-weight:700}
+.black-friday-separator{color:#ff454a;font-size:16px}
+.black-friday-shipping{margin:0;justify-self:end;font-size:clamp(9px,.72vw,11px);line-height:1.25;white-space:nowrap}
+.black-friday-close{width:24px;height:30px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#fff;cursor:pointer}
+.home-header.home-header-with-promo{top:42px}
+@media(max-width:800px){
+ .black-friday-bar{height:68px;padding:6px 38px 6px 12px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr 1fr;column-gap:8px;row-gap:1px}
+ .black-friday-copy{justify-self:start;font-size:10px;white-space:normal;line-height:1.15}
+ .black-friday-countdown{grid-column:2;grid-row:1/3;gap:3px}
+ .black-friday-label{display:none}
+ .black-friday-unit{height:28px;min-width:39px;padding:0 4px;gap:3px;font-size:14px}
+ .black-friday-unit small{font-size:10px}
+ .black-friday-separator{font-size:12px}
+ .black-friday-shipping{grid-column:1;grid-row:2;justify-self:start;font-size:9px}
+ .black-friday-close{position:absolute;top:3px;right:5px;width:25px;height:25px}
+ .home-header.home-header-with-promo{top:68px}
+}
+@media(max-width:390px){.black-friday-copy{font-size:9px}.black-friday-unit{min-width:34px;font-size:13px}.black-friday-shipping{font-size:8px}}
+
+@media(min-width:801px){
+ .black-friday-bar{height:48px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 20px;gap:clamp(10px,1.3vw,20px);padding:0 clamp(18px,3.1vw,48px)}
+ .black-friday-copy{font-size:clamp(11px,1.15vw,15px);letter-spacing:-.01em}
+ .black-friday-countdown{gap:6px}
+ .black-friday-label{font-size:clamp(11px,1.1vw,14px);font-weight:800}
+ .black-friday-unit{height:34px;min-width:60px;gap:4px;border-color:#b6292d;background:#310c0d;font-size:19px}
+ .black-friday-unit small{font-size:11px}
+ .black-friday-separator{color:#fff;font-size:18px}
+ .black-friday-shipping{font-size:11px;line-height:1.35}
+ .black-friday-close{position:static}
+}
+@media(max-width:800px){.black-friday-unit{background:#310c0d;border-color:#b6292d;font-size:16px}.black-friday-unit small{font-size:9px}.black-friday-separator{color:#fff}}
+.black-friday-countdown .black-friday-unit{gap:4px;align-items:center;justify-content:center;padding:0 7px;font-size:16px}
+.black-friday-countdown .black-friday-unit strong{display:block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums;line-height:1;font-size:16px;font-weight:800}
+.black-friday-countdown .black-friday-unit small{display:block;width:1.1em;text-align:left;font-size:16px;font-weight:800;line-height:1}
+@media(max-width:800px){.black-friday-countdown .black-friday-unit{gap:3px;padding:0 4px}.black-friday-countdown .black-friday-unit strong{font-size:14px}.black-friday-countdown .black-friday-unit small{font-size:14px}}
+@media(max-width:800px){
+ .black-friday-bar{height:48px;display:flex;justify-content:center;gap:10px;padding:0 34px 0 10px}
+ .black-friday-copy{font-size:11px;white-space:nowrap}
+ .black-friday-copy .black-friday-dates{font-size:14px;font-weight:800}
+ .black-friday-copy .black-friday-desktop-copy,.black-friday-shipping{display:none}
+ .black-friday-countdown{gap:3px}
+ .black-friday-close{top:11px}
+}
+@media(min-width:801px){
+ .black-friday-countdown{grid-column:1;grid-row:1;justify-self:start}
+ .black-friday-copy{grid-column:2;grid-row:1;justify-self:center}
+ .black-friday-shipping{grid-column:3;grid-row:1}
+ .black-friday-close{grid-column:4;grid-row:1}
+}
+@media(max-width:800px){.black-friday-countdown{order:0}.black-friday-copy{order:1}}
+@media(min-width:801px){
+ .black-friday-bar{grid-template-columns:20px minmax(0,1fr) auto minmax(0,1fr)}
+ .black-friday-close{grid-column:1;grid-row:1}
+ .black-friday-shipping{grid-column:2;grid-row:1;justify-self:start}
+ .black-friday-copy{grid-column:3;grid-row:1}
+ .black-friday-countdown{grid-column:4;grid-row:1;justify-self:end}
+}
+@media(max-width:800px){.black-friday-bar{justify-content:space-between;padding:0 10px 0 34px}.black-friday-close{left:5px;right:auto}.black-friday-copy{order:0}.black-friday-countdown{order:1}}

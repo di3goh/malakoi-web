@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == 'SLfzjvT9PwawFbhGVkNPzYvexrx1';
+    }
+
+    // Public storefront reads only active product records.
+    match /products/{productId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Shipping prices and storefront settings are public; only the admin edits them.
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Customer orders are never directly accessible from an untrusted browser.
+    // Server endpoints using Firebase Admin SDK handle validated order creation.
+    match /orders/{orderId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Inventory can contain per-variant stock and is private to the admin.
+    match /inventory/{inventoryId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,6 +1,18 @@
 export const catalogProducts = [
+  { name: 'PARACHUTE JOGGER V1', category: 'PANTALONES', image: '/assets/images/parachute-jogger-v1-cherry.png', alt: 'Parachute Jogger V1 color cereza', price: 80, description: 'Parachute Jogger V1 de franela 20/1: no se despinta y no se hace bolitas.', sizes: ['Estándar', 'L'], colors: [{ name: 'Cereza', value: '#8d1024', image: '/assets/images/parachute-jogger-v1-cherry.png' }], stockNote: 'Solo quedan 3 unidades' },
+  {
+    name: 'WIDE BAGGY DENIM', category: 'PANTALONES',
+    image: '/assets/images/wide-baggy-denim-black.png', alt: 'Pantalón Wide Baggy Denim negro', price: 128, extraImage: '/assets/images/wide-baggy-denim-look.png', isNew: true,
+    description: 'Pantalón wide baggy de denim de 10 onzas, con cintura elástica en la parte trasera.',
+    sizes: ['Estándar', 'L'],
+    colors: [
+      { name: 'Negro', value: '#171719', image: '/assets/images/wide-baggy-denim-black.png' },
+      { name: 'Azul', value: '#273348', image: '/assets/images/wide-baggy-denim-blue.png' },
+    ],
+  },
   {
     name: 'DENIM JACKET',
+    isNew: true,
     category: 'DENIM',
     image: '/assets/images/denim-jacker-blue.png',
     alt: 'Denim Jacket azul de denim rígido con cierre frontal',
@@ -20,10 +32,10 @@ export const catalogProducts = [
 ];
 
 export const products = [
-  { name: 'KIMONO JACKET', category: 'CHAQUETAS', image: '/assets/images/kimono-jacket-black.jpg', alt: 'Kimono Jacket negra de denim raw con bolsillos amplios', price: 145, description: 'Chaqueta unisex de raw denim, con corte amplio y cierre frontal de broches.', sizes: ['Estándar', 'L'], measurements: 'Estándar: largo 60 cm · ancho 63 cm. Talla L: largo 65 cm · ancho 64 cm.', colors: [{ name: 'Negro', value: '#171717', image: '/assets/images/kimono-jacket-black.jpg' }, { name: 'Azul', value: '#334967', image: '/assets/images/kimono-jacket-black.jpg' }] },
+  { name: 'KIMONO JACKET', category: 'CHAQUETAS', image: '/assets/images/kimono-jacket-blue.png', alt: 'Kimono Jacket azul de denim raw con bolsillos amplios', price: 145, description: 'Chaqueta unisex de raw denim, con corte amplio y cierre frontal de broches.', sizes: ['Estándar', 'L'], measurements: 'Estándar: largo 60 cm · ancho 63 cm. Talla L: largo 65 cm · ancho 64 cm.', colors: [{ name: 'Azul', value: '#334967', image: '/assets/images/kimono-jacket-blue.png' }, { name: 'Negro', value: '#171717', image: '/assets/images/kimono-jacket-black.png' }] },
   { name: 'J-JACKET', category: 'ESENCIALES', image: '/2.jpg', alt: 'J-Jacket de raw denim rígido en corte boxy oversize', price: 122, description: 'Casaca de raw denim rígido inspirada en el estilo japandi. Fit boxy oversize.', sizes: ['S', 'M', 'L'], measurements: 'Talla S: largo 57 cm · ancho 60 cm · hombro 18 cm · manga 55 cm. Talla M: largo 59 cm · ancho 62 cm · hombro 18 cm · manga 58 cm. Talla L: largo 63 cm · ancho 65 cm · hombro 19 cm · manga 60 cm.', colors: [{ name: 'Azul madera', value: '#25334d', image: '/assets/images/j-jacket-blue-wood.jpg' }, { name: 'Plomo', value: '#878787', image: '/assets/images/j-jacket-gray.jpg' }, { name: 'Verde olivo', value: '#555747', image: '/assets/images/j-jacket-olive.jpg' }, { name: 'Café', value: '#49362c', image: '/assets/images/j-jacket-brown.jpg', price: 138 }, { name: 'Negro', value: '#222326', image: '/assets/images/j-jacket-black.jpg' }] },
-  { name: 'MORI DENIM JACKET', category: 'DENIM', image: '/3.jpg', alt: 'Chaqueta denim azul Mori', colors: [{ name: 'Azul', value: '#546579', image: '/assets/images/mori-denim-azul.jpg' }, { name: 'Pure Black', value: '#252525', image: '/assets/images/mori-denim-black.jpg' }, { name: 'Verde Sage', value: '#858873', image: '/assets/images/mori-denim-sage.jpg' }] },
-  { name: 'KNOT ZIP-UP JACKET', category: 'CAPAS LIGERAS', image: '/4.jpg', alt: 'Chaqueta Knot Zip-Up con nudos de cordones', price: 130, colors: [{ name: 'VOID · Negro', value: '#292a2d', image: '/assets/images/knot-void.jpg' }, { name: 'FROST · Agatha', value: '#d8d9d8', image: '/assets/images/knot-frost.jpg' }, { name: 'CHERRY · Rojo', value: '#991c32', image: '/assets/images/knot-cherry.jpg' }, { name: 'Azul', value: '#263c5c', image: '/assets/images/knot-blue.jpg' }] },
+  { name: 'MORI DENIM JACKET', category: 'DENIM', image: '/3.jpg', alt: 'Chaqueta denim azul Mori', sizes: ['S/M', 'L'], colors: [{ name: 'Azul', value: '#546579', image: '/assets/images/mori-denim-azul.jpg' }, { name: 'Pure Black', value: '#252525', image: '/assets/images/mori-denim-black.jpg' }, { name: 'Verde Sage', value: '#858873', image: '/assets/images/mori-denim-sage.jpg' }] },
+  { name: 'KNOT ZIP-UP JACKET', category: 'CAPAS LIGERAS', image: '/4.jpg', alt: 'Chaqueta Knot Zip-Up con nudos de cordones', price: 130, sizes: ['Estándar', 'L'], colors: [{ name: 'VOID · Negro', value: '#292a2d', image: '/assets/images/knot-void.jpg' }, { name: 'FROST · Agatha', value: '#d8d9d8', image: '/assets/images/knot-frost.jpg' }, { name: 'CHERRY · Rojo', value: '#991c32', image: '/assets/images/knot-cherry.jpg' }, { name: 'Azul', value: '#263c5c', image: '/assets/images/knot-blue.jpg' }] },
 ];
 
 export const lowerProducts = [
@@ -53,3 +65,17 @@ export const lowerProducts = [
   { ...products[2], name: 'WIDE RAW DENIM PANTS', category: 'DENIM', image: '/assets/images/wide-raw.jpg', alt: 'Pantalón Wide Raw Denim de pierna amplia', price: 107, description: 'Pantalón wide raw de denim de 7 onzas con cintura elástica.', sizes: ['Estándar', 'L'], measurements: 'Estándar: cintura elástica 60–95 cm · cadera 110 cm · largo 103 cm · botapie 88 cm. Talla L: cintura elástica 62–99 cm · cadera 112 cm · largo 105 cm · botapie 90 cm.', colors: [{ name: 'Negro', value: '#222326', image: '/assets/images/wide-raw-black.jpg' }, { name: 'Azul', value: '#34435d', image: '/assets/images/wide-raw-blue.jpg' }, { name: 'Plomo', value: '#777a7d', image: '/assets/images/wide-raw-gray.jpg' }] },
   { ...products[3], name: 'WIDE BAGGY CORDUROY', category: 'PANTALONES', image: '/assets/images/wide-baggy.jpg', alt: 'Wide Baggy Corduroy de pana de vena ancha', price: 115, usdPrice: 45, description: 'Pantalón wide baggy de corduroy de vena ancha, con cintura elástica en la parte trasera.', sizes: ['Estándar', 'L'], measurements: 'Estándar: cintura 72–94 cm · cadera 114 cm · largo 103 cm · ancho de pierna 72 cm · botapie 44 cm. Talla L: cintura 75–96 cm · cadera 115 cm · largo 104 cm · ancho de pierna 74 cm · botapie 45 cm.', colors: [{ name: 'Negro', value: '#19191b', image: '/assets/images/wide-baggy-black.jpg' }, { name: 'Beige', value: '#b7a187', image: '/assets/images/wide-baggy-beige.jpg' }, { name: 'Café', value: '#493326', image: '/assets/images/wide-baggy-brown.jpg' }] },
 ];
+
+const promotionalPrices = {
+  'DENIM JACKET': [125, 100], 'WIDE BAGGY DENIM': [128, 112], 'PARACHUTE JOGGER V1': [80, 60],
+  'CLASP JACKET': [199, 180], 'KNOT ZIP-UP JACKET': [130, 95],
+  'KIMONO V3': [158, 120], 'MORI DENIM JACKET': [180, 150],
+  'J-JACKET': [122, 105], 'KIMONO JACKET': [145, 96],
+  'BASIC TANK TOP': [45, 38], 'PARACHUTE JOGGER': [95, 80],
+  'WIDE RAW DENIM PANTS': [118, 105], 'WIDE BAGGY CORDUROY': [125, 110],
+};
+export const getProductPricing = (product, variant) => {
+  const offer = promotionalPrices[product.name];
+  if (offer) return { original: variant?.price ?? offer[0], price: offer[1] };
+  return { price: variant?.price ?? (product.name === 'POLO 3/4' ? 65 : product.price ?? 145), usdPrice: product.usdPrice };
+};

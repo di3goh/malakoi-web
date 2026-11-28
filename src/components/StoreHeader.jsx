@@ -22,6 +22,8 @@ export default function StoreHeader({ active = 'home', home = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('malakoiTheme') === 'dark');
+  const [promoRemaining, setPromoRemaining] = useState(null);
+  const [promoDismissed, setPromoDismissed] = useState(false);
   const [bag, setBag] = useState(readBag);
   const [bagOpen, setBagOpen] = useState(false);
   const [addedItem, setAddedItem] = useState(null);
@@ -34,6 +36,22 @@ export default function StoreHeader({ active = 'home', home = false }) {
     localStorage.setItem('malakoiTheme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
   useEffect(() => () => window.clearTimeout(themeTransitionTimer.current), []);
+  useEffect(() => {
+    if (!home && active !== 'catalog' && active !== 'product') return undefined;
+    const deadline = new Date('2026-11-30T05:00:00Z').getTime();
+    const updateCountdown = () => {
+      const remaining = Math.max(0, deadline - Date.now());
+      setPromoRemaining({
+        expired: remaining === 0,
+        days: Math.floor(remaining / 86400000),
+        hours: Math.floor((remaining % 86400000) / 3600000),
+        minutes: Math.floor((remaining % 3600000) / 60000),
+      });
+    };
+    updateCountdown();
+    const interval = window.setInterval(updateCountdown, 1000);
+    return () => window.clearInterval(interval);
+  }, [home, active]);
   const toggleTheme = () => {
     const root = document.documentElement;
     root.classList.add('theme-transitioning');
@@ -96,9 +114,20 @@ export default function StoreHeader({ active = 'home', home = false }) {
   };
   return createPortal(<>
     {!home && <a className="skip-link" href="#contenido">Saltar al contenido</a>}
+    {(home || active === 'catalog' || active === 'product') && !promoDismissed && promoRemaining && !promoRemaining.expired && <aside className={`black-friday-bar${home && scrolled ? ' is-scrolled' : ''}${!home ? ' black-friday-catalog' : ''}`} aria-label="Promoción Black Friday">
+      <p className="black-friday-copy"><strong>BLACK FRIDAY:</strong> <span className="black-friday-dates">28 y 29</span><span className="black-friday-desktop-copy"> de noviembre en prendas seleccionadas</span></p>
+      <div className="black-friday-countdown" role="timer" aria-label={`${promoRemaining.days} días, ${promoRemaining.hours} horas y ${promoRemaining.minutes} minutos restantes`}>
+        <span className="black-friday-label">Termina en:</span>
+        <span className="black-friday-unit"><strong>{String(promoRemaining.days).padStart(2, '0')}</strong><small>D</small></span><b className="black-friday-separator">:</b>
+        <span className="black-friday-unit"><strong>{String(promoRemaining.hours).padStart(2, '0')}</strong><small>H</small></span><b className="black-friday-separator">:</b>
+        <span className="black-friday-unit"><strong>{String(promoRemaining.minutes).padStart(2, '0')}</strong><small>M</small></span>
+      </div>
+      <p className="black-friday-shipping">Envío gratis a Lima desde S/.300<br />Provincias desde S/.350.00</p>
+      <button className="black-friday-close" type="button" aria-label="Cerrar promoción" onClick={() => setPromoDismissed(true)}><X size={15} /></button>
+    </aside>}
     {!home && <><div className="shipping-marquee" role="region" aria-label="Envíos a todo el Perú, Lima y provincias"><div className="shipping-marquee-track" aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <span key={index}>ENVÍOS A TODO EL PERÚ, LIMA Y PROVINCIAS <b>✦</b></span>)}</div></div>
-    <div className="announcement"><p className="announcement-message">TE AMO, PERO ESCOJO MALAKOI <span aria-hidden="true">♥</span></p><SocialLinks className="social-links" /></div></>}
-    <header className={`site-header${home ? ` home-header${scrolled ? ' is-scrolled' : ''}` : ' shop-header'}`}>
+    <div className={`announcement${active === 'catalog' || active === 'product' ? ' announcement-social-only' : ''}`}>{active !== 'catalog' && active !== 'product' && <p className="announcement-message">TE AMO, PERO ESCOJO MALAKOI <span aria-hidden="true">♥</span></p>}<SocialLinks className="social-links" /></div></>}
+    <header className={`site-header${home ? ` home-header${scrolled ? ' is-scrolled' : ''}${!promoDismissed && promoRemaining && !promoRemaining.expired ? ' home-header-with-promo' : ''}` : ' shop-header'}`}>
       <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
       <a className="brand" href="/" aria-label="Malakoi, ir al inicio"><img src="/imagen_2026-10-02_215000798-Photoroom.png" alt="Malakoi" /></a>
       <nav id="primary-navigation" className={`primary-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Navegación principal">

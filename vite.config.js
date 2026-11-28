@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
-import { products, lowerProducts, catalogProducts } from './src/data/products.js';
+import { products, lowerProducts, catalogProducts, getProductPricing } from './src/data/products.js';
 
 const siteUrl = 'https://malakoi.web-vercel.app';
 const allProducts = [...catalogProducts, ...products, ...lowerProducts];
@@ -10,7 +10,7 @@ const escapeHtml = (value) => String(value).replaceAll('&', '&amp;').replaceAll(
 
 function productPage(html, product, canonicalUrl) {
   const title = `${product.name} · Malakoi`;
-  const description = `${product.description || product.alt} Precio: S/ ${product.price || 145}.`;
+  const description = `${product.description || product.alt} Precio: S/ ${getProductPricing(product).price}.`;
   const imagePath = product.colors.find((color) => color.image)?.image || product.detailImage || product.image;
   const imageUrl = new URL(imagePath, `${siteUrl}/`).href;
   const setMeta = (source, key, value, content) => source.replace(new RegExp(`<meta\\s+${key}="${value}"\\s+content="[^"]*"\\s*\\/>`), `<meta ${key}="${value}" content="${escapeHtml(content)}" />`);
@@ -31,7 +31,7 @@ function productPage(html, product, canonicalUrl) {
   output = setMeta(output, 'name', 'twitter:title', title);
   output = setMeta(output, 'name', 'twitter:description', description);
   output = setMeta(output, 'name', 'twitter:image', imageUrl);
-  output = setMeta(output, 'property', 'product:price:amount', String(product.price || 145));
+  output = setMeta(output, 'property', 'product:price:amount', String(getProductPricing(product).price));
   output = setMeta(output, 'property', 'product:price:currency', 'PEN');
   const canonical = `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`;
   const schema = {
@@ -44,7 +44,7 @@ function productPage(html, product, canonicalUrl) {
     offers: {
       '@type': 'Offer',
       priceCurrency: 'PEN',
-      price: String(product.price || 145),
+      price: String(getProductPricing(product).price),
       availability: 'https://schema.org/InStock',
       url: canonicalUrl,
     },
@@ -115,6 +115,7 @@ export default defineConfig({
         preguntas: resolve(process.cwd(), 'contacto.html'),
         nosotros: resolve(process.cwd(), 'nosotros.html'),
         carrito: resolve(process.cwd(), 'carrito.html'),
+        admin: resolve(process.cwd(), 'admin.html'),
       },
     },
   },
