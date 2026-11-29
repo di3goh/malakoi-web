@@ -214,3 +214,27 @@
 :root[data-admin-theme="dark"] .admin-switch.is-saved{border-color:#4d684f;background:#29332a}
 :root[data-admin-theme="dark"] .admin-switch.is-saved .admin-switch-state{color:#b9d2b7}
 :root[data-admin-theme="dark"] .admin-switch.is-saving .admin-switch-state{color:#aaa}
+/* Light theme tuned to the Shopify admin reference */
+:root:not([data-admin-theme="dark"]){background:#fff;color:#202223;color-scheme:light}
+:root:not([data-admin-theme="dark"]) body{background:#fff;color:#202223}
+:root:not([data-admin-theme="dark"]) .admin-content{background:#fff;color:#202223}
+:root:not([data-admin-theme="dark"]) .admin-sidebar{background:#1a1a1a;color:#f6f6f6}
+:root:not([data-admin-theme="dark"]) .admin-nav{display:grid;gap:3px;width:auto;margin:0 -3px}
+:root:not([data-admin-theme="dark"]) .admin-nav button{width:100%;min-height:39px;margin:0;padding:0 11px;border:0;border-radius:8px;background:transparent;color:#c5c5c5}
+:root:not([data-admin-theme="dark"]) .admin-nav button:hover{background:#292929;color:#f5f5f5}
+:root:not([data-admin-theme="dark"]) .admin-nav button.is-active{border:0;background:#333;color:#fff}
+:root:not([data-admin-theme="dark"]) .admin-nav button.is-active svg{color:#fff}
+:root:not([data-admin-theme="dark"]) .admin-main,:root:not([data-admin-theme="dark"]) .admin-topbar{background:#fff}
+:root:not([data-admin-theme="dark"]) .admin-topbar{border-color:#e8e8e8;color:#6d7175}
+:root:not([data-admin-theme="dark"]) .admin-session-chip,:root:not([data-admin-theme="dark"]) .admin-theme-toggle{border-color:#e1e3e5;background:#fff;color:#50565b}
+:root:not([data-admin-theme="dark"]) .admin-welcome h1,:root:not([data-admin-theme="dark"]) .admin-section-heading h2{color:#202223}
+:root:not([data-admin-theme="dark"]) .admin-welcome>div:first-child>p:last-child,:root:not([data-admin-theme="dark"]) .admin-section-heading>div>p:last-child{color:#6d7175}
+:root:not([data-admin-theme="dark"]) .admin-stat,:root:not([data-admin-theme="dark"]) .admin-product-table,:root:not([data-admin-theme="dark"]) .admin-product-card,:root:not([data-admin-theme="dark"]) .admin-overview-shortcuts button{background:#fff}
+:root:not([data-admin-theme="dark"]) .admin-product-table:before{background:#f6f6f7;color:#4a4a4a}
+:root:not([data-admin-theme="dark"]) .admin-product-title strong,:root:not([data-admin-theme="dark"]) .admin-product-summary>strong,:root:not([data-admin-theme="dark"]) .admin-stat strong{color:#202223}
+:root:not([data-admin-theme="dark"]) .admin-product-id,:root:not([data-admin-theme="dark"]) .admin-product-category,:root:not([data-admin-theme="dark"]) .admin-product-brand,:root:not([data-admin-theme="dark"]) .admin-product-title small{color:#6d7175}
+:root:not([data-admin-theme="dark"]) .admin-product-attribute{background:#f1f2f3;color:#50565b}
+:root:not([data-admin-theme="dark"]) .admin-overview-shortcuts button{border-color:#e3e5e7}
+:root:not([data-admin-theme="dark"]) .admin-overview-shortcuts button strong{color:#202223}
+:root:not([data-admin-theme="dark"]) .admin-overview-shortcuts button small{color:#6d7175}
+@media(max-width:760px){:root:not([data-admin-theme="dark"]) .admin-nav{display:flex;width:auto;margin:0 -16px}:root:not([data-admin-theme="dark"]) .admin-nav button{width:auto;min-height:40px;margin:0 3px;padding:0 13px;border:0;border-radius:8px}:root:not([data-admin-theme="dark"]) .admin-nav button.is-active{border:0;background:#333;color:#fff}}

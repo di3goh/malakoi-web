@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { ArrowUpRight, BadgePercent, ChevronDown, CircleAlert, LayoutDashboard, LogOut, Package, RefreshCw, Search, ShieldCheck, SlidersHorizontal, Tag, Boxes, Moon, Sun } from 'lucide-react';
@@ -145,10 +145,10 @@ function Admin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [theme, setTheme] = useState(() => window.localStorage.getItem('malakoi-admin-theme') || 'light');
+  const [theme, setTheme] = useState(() => window.localStorage.getItem('malakoi-admin-theme') === 'dark' ? 'dark' : 'light');
   const [activeView, setActiveView] = useState('overview');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.adminTheme = theme;
     window.localStorage.setItem('malakoi-admin-theme', theme);
   }, [theme]);
