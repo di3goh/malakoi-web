@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { ArrowUpRight, BadgePercent, ChevronDown, CircleAlert, LayoutDashboard, LogOut, Package, RefreshCw, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpRight, BadgePercent, ChevronDown, CircleAlert, LayoutDashboard, LogOut, Package, RefreshCw, Search, ShieldCheck, SlidersHorizontal, Tag, Boxes, Moon, Sun } from 'lucide-react';
 import { getFirebaseAuth } from './firebase.js';
 import './admin.css';
 
@@ -102,11 +102,11 @@ function AvailabilityPanel({ user }) {
     </div>
     <div className="admin-product-toolbar"><label className="admin-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar prendas…" aria-label="Buscar productos" /></label><div className="admin-filters" role="group" aria-label="Filtrar productos"><button className={filter === 'all' ? 'is-active' : ''} type="button" onClick={() => setFilter('all')}><SlidersHorizontal size={14} /> Todos</button><button className={filter === 'offers' ? 'is-active' : ''} type="button" onClick={() => setFilter('offers')}>En oferta</button><button className={filter === 'paused' ? 'is-active' : ''} type="button" onClick={() => setFilter('paused')}>Con pausas</button></div></div>
     <p className="admin-sync-status" role="status"><span className="admin-status-dot" />{message}</p>
-    <div className="admin-product-grid">{filteredProducts.map((product) => {
+    <div className="admin-product-table" role="list" aria-label="Productos del catálogo">{filteredProducts.map((product) => {
       const savedPrice = savedPriceFor(product);
       const hasPausedOptions = data?.availability.some((entry) => entry.name === product.name);
-      return <details className="admin-product-card" key={product.name}>
-        <summary><img className="admin-product-image" src={product.image} alt={product.alt || product.name} loading="lazy" /><span className="admin-product-title"><strong>{product.name}</strong><small>{product.category}</small></span><span className="admin-product-summary"><strong>{savedPrice.offerEnabled ? `S/ ${Number(savedPrice.offerPrice).toFixed(2)}` : `S/ ${Number(savedPrice.regularPrice).toFixed(2)}`}</strong>{savedPrice.offerEnabled ? <small className="admin-offer-pill">Oferta</small> : hasPausedOptions ? <small className="admin-paused-pill">Pausado</small> : <small>Precio actual</small>}</span><ChevronDown className="admin-product-chevron" size={17} /></summary>
+      return <details className="admin-product-card" key={product.name} role="listitem">
+        <summary><span className="admin-product-identity"><img className="admin-product-image" src={product.image} alt={product.alt || product.name} loading="lazy" /><span className="admin-product-title"><strong>{product.name}</strong><small>{product.category}</small></span></span><span className="admin-product-id">MK-{String((data.catalog.indexOf(product) + 1) * 1001).padStart(5, '0')}</span><span className="admin-product-category">{product.category}</span><span className="admin-product-summary"><strong>{savedPrice.offerEnabled ? `S/ ${Number(savedPrice.offerPrice).toFixed(2)}` : `S/ ${Number(savedPrice.regularPrice).toFixed(2)}`}</strong>{savedPrice.offerEnabled ? <small className="admin-offer-pill">Oferta</small> : hasPausedOptions ? <small className="admin-paused-pill">Con pausas</small> : <small>Precio normal</small>}</span><span className="admin-product-brand">Malakoi</span><span className="admin-product-attribute">{savedPrice.offerEnabled ? 'En oferta' : hasPausedOptions ? 'Disponibilidad parcial' : 'Disponible'}</span><span className="admin-product-actions"><span>Gestionar</span><ChevronDown className="admin-product-chevron" size={16} /></span></summary>
         <div className="admin-product-content"><div className="admin-product-live-toggle">{control('product', product.name)}</div><PriceControls product={product} savedPrice={data?.prices?.find((price) => price.name === product.name)} busy={busy} onSave={savePricing} /><div className="admin-variants-heading"><h3>Colores y tallas</h3><p>Desactiva una opción para ocultarla temporalmente.</p></div><div className="admin-variant-list">{product.colors.map((color) => {
           const colorAvailable = !data?.availability.some((entry) => entry.name === product.name && (entry.scope === 'product' || (entry.color === color.name && entry.scope === 'color')));
           return <section className={`admin-color-card${colorAvailable ? '' : ' is-paused'}`} key={color.name}><div className="admin-color-heading">{color.image ? <img className="admin-color-image" src={color.image} alt={`${product.name}, ${color.name}`} loading="lazy" /> : <span className="admin-color-swatch" aria-hidden="true" style={{ backgroundColor: color.value }} />}<div className="admin-color-copy"><strong>{color.name}</strong><small>{colorAvailable ? 'Disponible' : 'Desactivado'}</small></div>{control('color', product.name, color.name)}</div><div className="admin-sizes">{product.sizes.map((size) => <React.Fragment key={size}>{control('size', product.name, color.name, size)}</React.Fragment>)}</div></section>;
@@ -123,6 +123,12 @@ function Admin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [theme, setTheme] = useState(() => window.localStorage.getItem('malakoi-admin-theme') || 'light');
+
+  useEffect(() => {
+    document.documentElement.dataset.adminTheme = theme;
+    window.localStorage.setItem('malakoi-admin-theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     if (!adminEmail) {
@@ -204,11 +210,11 @@ function Admin() {
     <aside className="admin-sidebar">
       <a className="admin-dashboard-brand" href="/"><span className="admin-mark">M</span><span>MALAKOI<small>STUDIO ADMIN</small></span></a>
       <p className="admin-nav-label">ESPACIO DE TRABAJO</p>
-      <nav className="admin-nav" aria-label="Administración"><a className="is-active" href="#products-heading"><LayoutDashboard size={17} /> Panel de control</a><a href="#products-heading"><Package size={17} /> Productos</a></nav>
+      <nav className="admin-nav" aria-label="Administración"><a className="is-active" href="#products-heading"><LayoutDashboard size={17} /> Resumen</a><a href="#products-heading"><Package size={17} /> Productos</a><a href="#products-heading" onClick={() => document.querySelector('.admin-product-toolbar input')?.focus()}><Tag size={17} /> Precios y ofertas</a><a href="#products-heading"><Boxes size={17} /> Inventario</a></nav>
       <div className="admin-sidebar-bottom"><div className="admin-security-note"><ShieldCheck size={16} /><span>Sesión segura<small>Acceso de administrador</small></span></div><div className="admin-user-row"><span className="admin-avatar">{(auth?.currentUser?.email || 'M').slice(0, 1).toUpperCase()}</span><span className="admin-user-copy"><strong>{auth?.currentUser?.email}</strong><small>Administrador</small></span><button type="button" className="admin-logout-icon" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout} disabled={busy}><LogOut size={17} /></button></div></div>
     </aside>
     <div className="admin-main">
-      <header className="admin-topbar"><span>Malakoi <span aria-hidden="true">/</span> Administración</span><span className="admin-session-chip"><span /> En línea</span></header>
+      <header className="admin-topbar"><span>Malakoi <span aria-hidden="true">/</span> Administración</span><div className="admin-topbar-actions"><button type="button" className="admin-theme-toggle" onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')} aria-label={theme === 'light' ? 'Activar modo oscuro' : 'Activar modo claro'} title={theme === 'light' ? 'Modo oscuro' : 'Modo claro'}>{theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}<span>{theme === 'light' ? 'Modo oscuro' : 'Modo claro'}</span></button><span className="admin-session-chip"><span /> En línea</span></div></header>
       <main className="admin-content">
         <section className="admin-welcome"><div><p className="admin-overline">TIENDA ONLINE · ADMINISTRACIÓN</p><h1>Panel de control</h1><p>Gestiona productos, disponibilidad y precios de tu tienda.</p></div><div className="admin-welcome-icon"><Package size={25} /></div></section>
         {error && <p className="admin-error admin-dashboard-error" role="alert">{error}</p>}
