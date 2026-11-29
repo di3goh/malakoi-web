@@ -5,14 +5,19 @@ export function isAvailable(entries, name, color, size) {
 }
 
 export default function useAvailability() {
-  const [entries, setEntries] = useState([]);
+  const [storeData, setStoreData] = useState({ unavailable: [], prices: [] });
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/availability', { signal: controller.signal, cache: 'no-store' }).then((response) => {
       if (!response.ok) throw new Error('No disponible');
       return response.json();
-    }).then((data) => { if (Array.isArray(data.unavailable)) setEntries(data.unavailable); }).catch(() => {});
+    }).then((data) => {
+      setStoreData({
+        unavailable: Array.isArray(data.unavailable) ? data.unavailable : [],
+        prices: Array.isArray(data.prices) ? data.prices : [],
+      });
+    }).catch(() => {});
     return () => controller.abort();
   }, []);
-  return entries;
+  return storeData;
 }

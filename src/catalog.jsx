@@ -18,7 +18,8 @@ const categoryLabel = (category) => ({ CHAQUETAS: 'Chaquetas', DENIM: 'Denim', P
 
 function Catalog() {
   useScrollReveal();
-  const availability = useAvailability();
+  const storeData = useAvailability();
+  const availability = storeData.unavailable;
   const [category, setCategory] = useState('all');
   const [sort, setSort] = useState('featured');
   const [query, setQuery] = useState('');
@@ -31,11 +32,11 @@ function Catalog() {
   const setStoreCurrency = (value) => { setCurrency(value); localStorage.setItem('malakoiCurrency', value); };
 
   const visibleProducts = useMemo(() => {
-    const list = allProducts.filter((product) => isAvailable(availability, product.name) && (category === 'all' || product.category === category) && product.name.toLowerCase().includes(query.toLowerCase()) && getProductPricing(product).price >= minPrice && (maxPrice === 250 || getProductPricing(product).price <= maxPrice));
+    const list = allProducts.filter((product) => isAvailable(availability, product.name) && (category === 'all' || product.category === category) && product.name.toLowerCase().includes(query.toLowerCase()) && getProductPricing(product, undefined, storeData.prices).price >= minPrice && (maxPrice === 250 || getProductPricing(product, undefined, storeData.prices).price <= maxPrice));
     if (sort === 'az') list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'newest') list.reverse();
     return list;
-  }, [category, sort, query, minPrice, maxPrice, availability]);
+  }, [category, sort, query, minPrice, maxPrice, availability, storeData.prices]);
 
   const toggleSection = (section) => setOpenSections((current) => ({ ...current, [section]: !current[section] }));
 
@@ -47,7 +48,7 @@ function Catalog() {
 
   const addToBag = () => {
     if (!selected) return;
-    const pricing = getProductPricing(selected);
+    const pricing = getProductPricing(selected, undefined, storeData.prices);
     addBagItem({ name: selected.name, price: `S/ ${pricing.price}.00`, usdPrice: pricing.usdPrice, image: selected.image, quantity: 1 });
     setSelected(null);
   };
@@ -88,7 +89,7 @@ function Catalog() {
           <section className="product-grid catalog-product-grid" aria-label="Productos del catálogo">
         {visibleProducts.map((product) => <article className="product-card catalog-product-card" data-reveal key={product.name}>
           <a className="catalog-product-link" href={productHref(product.name)}><span className="product-image catalog-image-button"><img src={product.image} alt={product.alt} loading="lazy" decoding="async" /></span>
-          <div className="product-info"><p className="product-category">{product.category}</p><h2>{product.name}</h2><div className="product-bottom"><div className="swatches" role="img" aria-label={`Colores: ${product.colors.map((color) => `${color.name}${isAvailable(availability, product.name, color.name) ? ' disponible' : ' no disponible'}`).join('; ')}`}>{product.colors.map((color) => { const available = isAvailable(availability, product.name, color.name); return <span className={`swatch${available ? '' : ' is-unavailable'}`} key={color.name} aria-hidden="true" title={`${color.name}${available ? '' : ' · No disponible'}`} style={{ '--swatch': color.value }} />; })}</div><span className="price price-pair">{getProductPricing(product).original && <del className="original-price">{formatProductPrice(getProductPricing(product).original, currency)}</del>}<span>{formatProductPrice(getProductPricing(product).price, currency, getProductPricing(product).usdPrice)}</span></span></div></div></a>
+          <div className="product-info"><p className="product-category">{product.category}</p><h2>{product.name}</h2><div className="product-bottom"><div className="swatches" role="img" aria-label={`Colores: ${product.colors.map((color) => `${color.name}${isAvailable(availability, product.name, color.name) ? ' disponible' : ' no disponible'}`).join('; ')}`}>{product.colors.map((color) => { const available = isAvailable(availability, product.name, color.name); return <span className={`swatch${available ? '' : ' is-unavailable'}`} key={color.name} aria-hidden="true" title={`${color.name}${available ? '' : ' · No disponible'}`} style={{ '--swatch': color.value }} />; })}</div><span className="price price-pair">{getProductPricing(product, undefined, storeData.prices).original && <del className="original-price">{formatProductPrice(getProductPricing(product, undefined, storeData.prices).original, currency)}</del>}<span>{formatProductPrice(getProductPricing(product, undefined, storeData.prices).price, currency, getProductPricing(product, undefined, storeData.prices).usdPrice)}</span></span></div></div></a>
           {product.isNew && <span className="catalog-new-badge">NUEVO</span>}
           <button className={`save-button ${saved.includes(product.name) ? 'is-saved' : ''}`} type="button" aria-label={`${saved.includes(product.name) ? 'Quitar de' : 'Añadir a'} favoritos: ${product.name}`} aria-pressed={saved.includes(product.name)} onClick={() => toggleSaved(product.name)}><Heart size={18} fill={saved.includes(product.name) ? 'currentColor' : 'none'} /></button>
         </article>)}
@@ -98,7 +99,7 @@ function Catalog() {
       </section>
     </main>
     <StoreFooter />
-    {selected && <div className="catalog-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}><section className="catalog-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="catalog-modal-close" type="button" aria-label="Cerrar detalles" onClick={() => setSelected(null)}><X /></button><img src={selected.image} alt={selected.alt} /><div className="catalog-modal-copy"><p className="eyebrow">{selected.category}</p><h2 id="modal-title">{selected.name}</h2><p>Una prenda Malakoi para acompañarte temporada tras temporada.</p><strong className="price-pair">{getProductPricing(selected).original && <del className="original-price">{formatProductPrice(getProductPricing(selected).original, currency)}</del>}<span>{formatProductPrice(getProductPricing(selected).price, currency, getProductPricing(selected).usdPrice)}</span></strong><button className="catalog-add-button" type="button" onClick={addToBag}>Añadir a la bolsa <ArrowRight size={16} /></button></div></section></div>}
+    {selected && <div className="catalog-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}><section className="catalog-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="catalog-modal-close" type="button" aria-label="Cerrar detalles" onClick={() => setSelected(null)}><X /></button><img src={selected.image} alt={selected.alt} /><div className="catalog-modal-copy"><p className="eyebrow">{selected.category}</p><h2 id="modal-title">{selected.name}</h2><p>Una prenda Malakoi para acompañarte temporada tras temporada.</p><strong className="price-pair">{getProductPricing(selected, undefined, storeData.prices).original && <del className="original-price">{formatProductPrice(getProductPricing(selected, undefined, storeData.prices).original, currency)}</del>}<span>{formatProductPrice(getProductPricing(selected, undefined, storeData.prices).price, currency, getProductPricing(selected, undefined, storeData.prices).usdPrice)}</span></strong><button className="catalog-add-button" type="button" onClick={addToBag}>Añadir a la bolsa <ArrowRight size={16} /></button></div></section></div>}
   </>;
 }
 

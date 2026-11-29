@@ -18,7 +18,8 @@ const productHref = (name) => name === 'KIMONO JACKET' ? '/kimono-jacket.html' :
 
 function ProductPage() {
   useScrollReveal();
-  const availability = useAvailability();
+  const storeData = useAvailability();
+  const availability = storeData.unavailable;
   const params = new URLSearchParams(window.location.search);
   const routeSlug = window.location.pathname.match(/^\/producto-(.+)\.html$/)?.[1] || '';
   const requested = params.get('item') || decodeURIComponent(routeSlug);
@@ -48,7 +49,7 @@ function ProductPage() {
   const setStoreCurrency = (value) => { setCurrency(value); localStorage.setItem('malakoiCurrency', value); };
   const image = variant?.image || product.detailImage || product.image;
   const displayedImage = extraPhoto ? product.extraImage : image;
-  const pricing = getProductPricing(product, variant);
+  const pricing = getProductPricing(product, variant, storeData.prices);
   const price = pricing.price;
   const recommendations = allProducts.filter((item) => item.name !== product.name && isAvailable(availability, item.name)).slice(0, 5);
   useEffect(() => {
@@ -65,6 +66,14 @@ function ProductPage() {
     document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description);
     document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', new URL(image, window.location.origin).href);
+    const productSchema = document.querySelector('script[type="application/ld+json"]');
+    if (productSchema) {
+      try {
+        const schema = JSON.parse(productSchema.textContent);
+        if (schema.offers) schema.offers.price = String(price);
+        productSchema.textContent = JSON.stringify(schema);
+      } catch { /* Leave the static schema intact if its markup is invalid. */ }
+    }
   }, [product, image, price]);
 
   const addToBag = () => {
@@ -126,7 +135,7 @@ function ProductPage() {
         <div className="related-heading"><p className="eyebrow">Completa tu look</p><h2 id="related-title">También te podría gustar</h2></div>
         <div className="related-grid">{recommendations.map((item) => <a className="related-card" data-reveal href={productHref(item.name)} key={item.name}>
           <span className="related-image"><img src={item.image} alt={item.alt} loading="lazy" decoding="async" /></span>
-          <span className="related-category">{item.category}</span><strong>{item.name}</strong><span className="related-price price-pair">{getProductPricing(item).original && <del className="original-price">{formatProductPrice(getProductPricing(item).original, currency)}</del>}<span>{formatProductPrice(getProductPricing(item).price, currency, getProductPricing(item).usdPrice)}</span></span>
+          <span className="related-category">{item.category}</span><strong>{item.name}</strong><span className="related-price price-pair">{getProductPricing(item, undefined, storeData.prices).original && <del className="original-price">{formatProductPrice(getProductPricing(item, undefined, storeData.prices).original, currency)}</del>}<span>{formatProductPrice(getProductPricing(item, undefined, storeData.prices).price, currency, getProductPricing(item, undefined, storeData.prices).usdPrice)}</span></span>
         </a>)}</div>
       </section>
     </main>

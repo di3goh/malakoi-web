@@ -110,7 +110,7 @@ function productSeoRoutes() {
       ];
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>`;
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /carrito.html\nDisallow: /producto.html\nDisallow: /admin.html\nSitemap: ${siteUrl}/sitemap.xml\n` });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /carrito.html\nDisallow: /producto.html\nSitemap: ${siteUrl}/sitemap.xml\n` });
     },
   };
 }

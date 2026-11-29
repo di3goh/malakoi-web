@@ -29,6 +29,11 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Product price settings are served through the validated server API only.
+    match /priceSettings/{settingId} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

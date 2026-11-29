@@ -74,7 +74,15 @@ const promotionalPrices = {
   'BASIC TANK TOP': [45, 38], 'PARACHUTE JOGGER': [95, 80],
   'WIDE RAW DENIM PANTS': [118, 105], 'WIDE BAGGY CORDUROY': [125, 110],
 };
-export const getProductPricing = (product, variant) => {
+export const getProductPricing = (product, variant, priceOverrides = []) => {
+  const savedPrice = priceOverrides.find((item) => item.name === product.name);
+  if (savedPrice && Number.isFinite(Number(savedPrice.regularPrice))) {
+    const regularPrice = Number(savedPrice.regularPrice);
+    if (savedPrice.offerEnabled && Number.isFinite(Number(savedPrice.offerPrice))) {
+      return { original: regularPrice, price: Number(savedPrice.offerPrice) };
+    }
+    return { price: regularPrice };
+  }
   const offer = promotionalPrices[product.name];
   if (offer) return { original: variant?.price ?? offer[0], price: offer[1] };
   return { price: variant?.price ?? (product.name === 'POLO 3/4' ? 65 : product.price ?? 145), usdPrice: product.usdPrice };

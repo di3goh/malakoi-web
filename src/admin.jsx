@@ -1,15 +1,46 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { ArrowUpRight, BadgePercent, ChevronDown, CircleAlert, LayoutDashboard, LogOut, Package, RefreshCw, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { getFirebaseAuth } from './firebase.js';
 import './admin.css';
 
 const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || '').trim().toLowerCase();
 
+function PriceControls({ product, savedPrice, busy, onSave }) {
+  const initial = savedPrice || product.defaultPricing;
+  const [regularPrice, setRegularPrice] = useState(String(initial.regularPrice));
+  const [offerEnabled, setOfferEnabled] = useState(Boolean(initial.offerEnabled));
+  const [offerPrice, setOfferPrice] = useState(initial.offerEnabled ? String(initial.offerPrice) : '');
+
+  useEffect(() => {
+    const current = savedPrice || product.defaultPricing;
+    setRegularPrice(String(current.regularPrice));
+    setOfferEnabled(Boolean(current.offerEnabled));
+    setOfferPrice(current.offerEnabled ? String(current.offerPrice) : '');
+  }, [savedPrice, product.defaultPricing]);
+
+  const normal = Number(regularPrice);
+  const offer = Number(offerPrice);
+  const valid = Number.isFinite(normal) && normal >= 1 && normal <= 100000
+    && (!offerEnabled || (Number.isFinite(offer) && offer >= 1 && offer < normal));
+
+  return <form className="admin-price-form" onSubmit={(event) => { event.preventDefault(); if (valid) onSave({ name: product.name, regularPrice: normal, offerEnabled, offerPrice: offerEnabled ? offer : null }); }}>
+    <h3>Precio del producto</h3>
+    <label className="admin-price-field">Precio normal · S/<input type="number" min="1" max="100000" step="0.01" inputMode="decimal" value={regularPrice} onChange={(event) => setRegularPrice(event.target.value)} required /></label>
+    <label className="admin-price-toggle"><input type="checkbox" checked={offerEnabled} onChange={(event) => setOfferEnabled(event.target.checked)} /> Mostrar oferta con precio normal tachado</label>
+    {offerEnabled && <label className="admin-price-field">Precio de oferta · S/<input type="number" min="1" max={Number.isFinite(normal) ? Math.max(1, normal - 0.01) : undefined} step="0.01" inputMode="decimal" value={offerPrice} onChange={(event) => setOfferPrice(event.target.value)} required /></label>}
+    <p className="admin-price-preview">{offerEnabled ? `Se mostrará S/ ${offerPrice || '—'} · antes S/ ${regularPrice || '—'}` : `Se mostrará S/ ${regularPrice || '—'} sin oferta`}</p>
+    <button type="submit" className="admin-price-save" disabled={busy || !valid}>Guardar precio</button>
+  </form>;
+}
+
 function AvailabilityPanel({ user }) {
   const [data, setData] = useState(null);
   const [message, setMessage] = useState('Cargando disponibilidad…');
   const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
   async function request(options = {}) {
     const token = await user.getIdToken();
     const response = await fetch('/api/admin', { ...options, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, cache: 'no-store' });
@@ -37,13 +68,52 @@ function AvailabilityPanel({ user }) {
     } catch (error) { setMessage(`${error.message} Actualiza para comprobar el estado.`); }
     finally { setBusy(false); }
   }
+  async function savePricing(pricing) {
+    setBusy(true);
+    try {
+      await request({ method: 'POST', body: JSON.stringify({ scope: 'pricing', ...pricing }) });
+      setData(await request());
+      setMessage(`Precio de ${pricing.name} actualizado.`);
+    } catch (error) { setMessage(`${error.message} No se guardaron los cambios.`); }
+    finally { setBusy(false); }
+  }
   function control(scope, name, color, size) {
     if (!data) return null;
     const saved = data.availability.find((entry) => entry.scope === scope && entry.name === name && (scope === 'product' || entry.color === color) && (scope !== 'size' || entry.size === size));
     const active = saved?.active !== false;
     return <label className="admin-toggle"><input type="checkbox" checked={active} disabled={busy} onChange={() => toggle(scope, name, color, size, !active)} /> {scope === 'product' ? name : scope === 'color' ? color : size}</label>;
   }
-  return <div className="admin-availability"><h2>Disponibilidad</h2><p role="status">{message}</p><button type="button" disabled={busy} onClick={load}>Actualizar</button>{data?.catalog.map((product) => <details key={product.name}><summary><img className="admin-product-image" src={product.image} alt={product.alt || product.name} loading="lazy" /><span>{product.name}</span></summary>{control('product', product.name)}{product.colors.map((color) => <div className="admin-color" key={color.name}><div className="admin-color-heading">{color.image ? <img className="admin-color-image" src={color.image} alt={`${product.name}, ${color.name}`} loading="lazy" /> : <span className="admin-color-swatch" aria-hidden="true" style={{ backgroundColor: color.value }} />}{control('color', product.name, color.name)}</div><div className="admin-sizes">{product.sizes.map((size) => <React.Fragment key={size}>{control('size', product.name, color.name, size)}</React.Fragment>)}</div></div>)}</details>)}</div>;
+  const savedPriceFor = (product) => data?.prices?.find((price) => price.name === product.name) || product.defaultPricing;
+  const offerCount = data?.catalog.filter((product) => savedPriceFor(product).offerEnabled).length || 0;
+  const pausedCount = data?.availability.length || 0;
+  const filteredProducts = useMemo(() => (data?.catalog || []).filter((product) => {
+    const matchesQuery = `${product.name} ${product.category}`.toLowerCase().includes(query.trim().toLowerCase());
+    const savedPrice = data?.prices?.find((price) => price.name === product.name) || product.defaultPricing;
+    const hasPausedOptions = data?.availability.some((entry) => entry.name === product.name);
+    return matchesQuery && (filter === 'all' || (filter === 'offers' && savedPrice.offerEnabled) || (filter === 'paused' && hasPausedOptions));
+  }), [data, query, filter]);
+
+  return <section className="admin-availability" aria-labelledby="products-heading">
+    <div className="admin-section-heading"><div><p className="admin-overline">Inventario</p><h2 id="products-heading">Productos</h2><p>Controla disponibilidad y precios desde un solo lugar.</p></div><button className="admin-refresh" type="button" disabled={busy} onClick={load}><RefreshCw size={16} className={busy ? 'is-spinning' : ''} /> Actualizar</button></div>
+    <div className="admin-stats" aria-label="Resumen del catálogo">
+      <article className="admin-stat"><span className="admin-stat-icon"><Package size={18} /></span><span className="admin-stat-label">Productos</span><strong>{data?.catalog.length ?? '—'}</strong><small>En el catálogo</small></article>
+      <article className="admin-stat"><span className="admin-stat-icon"><BadgePercent size={18} /></span><span className="admin-stat-label">En oferta</span><strong>{data ? offerCount : '—'}</strong><small>Con precio tachado</small></article>
+      <article className="admin-stat"><span className="admin-stat-icon"><CircleAlert size={18} /></span><span className="admin-stat-label">Opciones pausadas</span><strong>{data ? pausedCount : '—'}</strong><small>Productos, colores o tallas</small></article>
+    </div>
+    <div className="admin-product-toolbar"><label className="admin-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar prendas…" aria-label="Buscar productos" /></label><div className="admin-filters" role="group" aria-label="Filtrar productos"><button className={filter === 'all' ? 'is-active' : ''} type="button" onClick={() => setFilter('all')}><SlidersHorizontal size={14} /> Todos</button><button className={filter === 'offers' ? 'is-active' : ''} type="button" onClick={() => setFilter('offers')}>En oferta</button><button className={filter === 'paused' ? 'is-active' : ''} type="button" onClick={() => setFilter('paused')}>Con pausas</button></div></div>
+    <p className="admin-sync-status" role="status"><span className="admin-status-dot" />{message}</p>
+    <div className="admin-product-grid">{filteredProducts.map((product) => {
+      const savedPrice = savedPriceFor(product);
+      const hasPausedOptions = data?.availability.some((entry) => entry.name === product.name);
+      return <details className="admin-product-card" key={product.name}>
+        <summary><img className="admin-product-image" src={product.image} alt={product.alt || product.name} loading="lazy" /><span className="admin-product-title"><strong>{product.name}</strong><small>{product.category}</small></span><span className="admin-product-summary"><strong>{savedPrice.offerEnabled ? `S/ ${Number(savedPrice.offerPrice).toFixed(2)}` : `S/ ${Number(savedPrice.regularPrice).toFixed(2)}`}</strong>{savedPrice.offerEnabled ? <small className="admin-offer-pill">Oferta</small> : hasPausedOptions ? <small className="admin-paused-pill">Pausado</small> : <small>Precio actual</small>}</span><ChevronDown className="admin-product-chevron" size={17} /></summary>
+        <div className="admin-product-content"><div className="admin-product-live-toggle">{control('product', product.name)}</div><PriceControls product={product} savedPrice={data?.prices?.find((price) => price.name === product.name)} busy={busy} onSave={savePricing} /><div className="admin-variants-heading"><h3>Colores y tallas</h3><p>Desactiva una opción para ocultarla temporalmente.</p></div><div className="admin-variant-list">{product.colors.map((color) => {
+          const colorAvailable = !data?.availability.some((entry) => entry.name === product.name && (entry.scope === 'product' || (entry.color === color.name && entry.scope === 'color')));
+          return <section className={`admin-color-card${colorAvailable ? '' : ' is-paused'}`} key={color.name}><div className="admin-color-heading">{color.image ? <img className="admin-color-image" src={color.image} alt={`${product.name}, ${color.name}`} loading="lazy" /> : <span className="admin-color-swatch" aria-hidden="true" style={{ backgroundColor: color.value }} />}<div className="admin-color-copy"><strong>{color.name}</strong><small>{colorAvailable ? 'Disponible' : 'Desactivado'}</small></div>{control('color', product.name, color.name)}</div><div className="admin-sizes">{product.sizes.map((size) => <React.Fragment key={size}>{control('size', product.name, color.name, size)}</React.Fragment>)}</div></section>;
+        })}</div></div>
+      </details>;
+    })}{!data && <div className="admin-loading-card"><RefreshCw size={17} className="is-spinning" /> Cargando productos…</div>}{data && filteredProducts.length === 0 && <p className="admin-empty">No encontramos productos con ese filtro.</p>}</div>
+  </section>;
 }
 
 function Admin() {
@@ -115,27 +185,38 @@ function Admin() {
     }
   }
 
-  return <main className="admin-shell"><section className="admin-card">
-    <a className="admin-brand" href="/">MALAKOI</a>
-    <p className="admin-eyebrow">Administración</p>
-    {status === 'loading' && <p role="status">Comprobando sesión…</p>}
-    {status === 'authorized' && <>
-      <h1>Panel de administración</h1>
-      <p>Sesión iniciada como {auth?.currentUser?.email}.</p>
-      <button type="button" onClick={logout} disabled={busy}>Cerrar sesión</button>
-      <AvailabilityPanel user={auth.currentUser} />
-    </>}
-    {status === 'login' && <>
-      <h1>Iniciar sesión</h1>
-      <p>Acceso reservado para administración.</p>
-      <form onSubmit={login}>
-        <label>Correo electrónico<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required /></label>
-        <label>Contraseña<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
-        <button type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar'}</button>
-      </form>
-    </>}
+  if (status === 'loading') return <main className="admin-state-shell"><section className="admin-state-card"><span className="admin-mark">M</span><p className="admin-overline">MALAKOI · ADMIN</p><h1>Preparando tu espacio</h1><p role="status">Comprobando sesión segura…</p><span className="admin-loading-indicator"><RefreshCw size={17} className="is-spinning" /></span></section></main>;
+
+  if (status !== 'authorized') return <main className="admin-auth-shell"><section className="admin-auth-card">
+    <a className="admin-auth-brand" href="/"><span className="admin-mark">M</span><span>MALAKOI<small>STUDIO ADMIN</small></span></a>
+    <p className="admin-overline">ACCESO PRIVADO</p><h1>{status === 'unavailable' ? 'Panel no disponible' : 'Bienvenido de nuevo'}</h1>
+    <p className="admin-auth-description">{status === 'unavailable' ? 'Falta completar la configuración del panel.' : 'Ingresa con tu cuenta autorizada para gestionar la tienda.'}</p>
+    {status === 'login' && <form className="admin-login-form" onSubmit={login}>
+      <label>Correo electrónico<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" placeholder="nombre@correo.com" required /></label>
+      <label>Contraseña<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="Tu contraseña" required /></label>
+      <button className="admin-login-button" type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar al panel'}<ArrowUpRight size={17} /></button>
+    </form>}
     {error && <p className="admin-error" role="alert">{error}</p>}
+    <p className="admin-auth-footnote"><ShieldCheck size={15} /> Acceso protegido para el equipo Malakoi</p>
   </section></main>;
+
+  return <div className="admin-dashboard">
+    <aside className="admin-sidebar">
+      <a className="admin-dashboard-brand" href="/"><span className="admin-mark">M</span><span>MALAKOI<small>STUDIO ADMIN</small></span></a>
+      <p className="admin-nav-label">ESPACIO DE TRABAJO</p>
+      <nav className="admin-nav" aria-label="Administración"><a className="is-active" href="#products-heading"><LayoutDashboard size={17} /> Panel de control</a><a href="#products-heading"><Package size={17} /> Productos</a></nav>
+      <div className="admin-sidebar-bottom"><div className="admin-security-note"><ShieldCheck size={16} /><span>Sesión segura<small>Acceso de administrador</small></span></div><div className="admin-user-row"><span className="admin-avatar">{(auth?.currentUser?.email || 'M').slice(0, 1).toUpperCase()}</span><span className="admin-user-copy"><strong>{auth?.currentUser?.email}</strong><small>Administrador</small></span><button type="button" className="admin-logout-icon" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout} disabled={busy}><LogOut size={17} /></button></div></div>
+    </aside>
+    <div className="admin-main">
+      <header className="admin-topbar"><span>Malakoi <span aria-hidden="true">/</span> Administración</span><span className="admin-session-chip"><span /> En línea</span></header>
+      <main className="admin-content">
+        <section className="admin-welcome"><div><p className="admin-overline">TIENDA ONLINE · ADMINISTRACIÓN</p><h1>Panel de control</h1><p>Gestiona productos, disponibilidad y precios de tu tienda.</p></div><div className="admin-welcome-icon"><Package size={25} /></div></section>
+        {error && <p className="admin-error admin-dashboard-error" role="alert">{error}</p>}
+        <AvailabilityPanel user={auth.currentUser} />
+        <footer className="admin-dashboard-footer"><ShieldCheck size={15} /> Los cambios se sincronizan con la tienda Malakoi.</footer>
+      </main>
+    </div>
+  </div>;
 }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><Admin /></React.StrictMode>);

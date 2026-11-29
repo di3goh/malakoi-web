@@ -38,8 +38,8 @@ const homeImages = {
   'WIDE BAGGY CORDUROY': '/assets/images/home-wide-baggy.jpg',
 };
 
-function ProductCard({ product }) {
-  const pricing = getProductPricing(product);
+function ProductCard({ product, priceOverrides }) {
+  const pricing = getProductPricing(product, undefined, priceOverrides);
   const alternateImage = product.colors.slice(1).find((color) => color.image && color.image !== product.colors[0]?.image)?.image;
   return <a className="home-product-card" href={productHref(product.name)} data-reveal>
     <span className="home-product-image">
@@ -61,7 +61,8 @@ function ProductCard({ product }) {
 
 function App() {
   useScrollReveal();
-  const availability = useAvailability();
+  const storeData = useAvailability();
+  const availability = storeData.unavailable;
 
   return <>
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
@@ -72,7 +73,7 @@ function App() {
       <section className="home-products-section" id="novedades" aria-labelledby="products-title">
         <h2 id="products-title">PARA CUALQUIER TIPO DE TEMPORADA</h2>
         <div className="home-product-grid home-product-grid-featured">
-          {featuredProducts.filter((product) => isAvailable(availability, product.name)).map((product) => <ProductCard key={product.name} product={product} />)}
+          {featuredProducts.filter((product) => isAvailable(availability, product.name)).map((product) => <ProductCard key={product.name} product={product} priceOverrides={storeData.prices} />)}
         </div>
       </section>
       <section className="home-editorial" id="nosotros" aria-label="Looks de la colección Malakoi" data-reveal>
@@ -82,7 +83,7 @@ function App() {
       <section className="home-products-section home-next-products" id="seleccion" aria-labelledby="second-products-title">
         <h2 id="second-products-title">TU PRÓXIMA PIEZA FAVORITA</h2>
         <div className="home-product-grid home-product-grid-next">
-          {nextProducts.filter((product) => isAvailable(availability, product.name)).map((product) => <ProductCard key={product.name} product={product} />)}
+          {nextProducts.filter((product) => isAvailable(availability, product.name)).map((product) => <ProductCard key={product.name} product={product} priceOverrides={storeData.prices} />)}
         </div>
       </section>
       <section className="community-section" aria-labelledby="community-title">

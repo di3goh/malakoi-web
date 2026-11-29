@@ -5,22 +5,39 @@ import StoreHeader from './components/StoreHeader.jsx';
 import StoreFooter from './components/StoreFooter.jsx';
 import WhatsAppOrderForm from './components/WhatsAppOrderForm.jsx';
 import useAvailability, { isAvailable } from './useAvailability.js';
+import { products, lowerProducts, catalogProducts, getProductPricing } from './data/products.js';
 import { clearBag, readBag, removeBagItem, updateBagQuantity } from './data/bag.js';
 import { formatPrice, formatProductPrice, readCurrency, USD_RATE } from './data/currency.js';
 import './styles.css';
 import './cart.css';
 
-const getUnitPrice = (item) => Number.parseFloat(String(item.price || '').replace(/[^\d.]/g, '')) || 0;
+const allProducts = [...catalogProducts, ...products, ...lowerProducts];
+const getStoredUnitPrice = (item) => Number.parseFloat(String(item.price || '').replace(/[^\d.]/g, '')) || 0;
 
 function CartPage() {
-  const availability = useAvailability();
+  const storeData = useAvailability();
+  const availability = storeData.unavailable;
   const [bag, setBag] = useState(readBag);
   const [currency, setCurrency] = useState(readCurrency);
   const [orderOpen, setOrderOpen] = useState(false);
   const unavailable = bag.some((item) => !isAvailable(availability, item.name, item.color, item.size));
-  const subtotal = useMemo(() => bag.reduce((sum, item) => sum + getUnitPrice(item) * (Number(item.quantity) || 1), 0), [bag]);
-  const subtotalUsd = useMemo(() => bag.reduce((sum, item) => sum + (item.usdPrice == null ? getUnitPrice(item) * USD_RATE : Number(item.usdPrice)) * (Number(item.quantity) || 1), 0), [bag]);
-  const formatItemTotal = (item) => formatProductPrice(getUnitPrice(item) * (Number(item.quantity) || 1), currency, item.usdPrice == null ? undefined : Number(item.usdPrice) * (Number(item.quantity) || 1));
+  const pricingFor = (item) => {
+    const product = allProducts.find((entry) => entry.name === item.name);
+    if (!product) return null;
+    const variant = product.colors.find((color) => color.name === item.color);
+    return getProductPricing(product, variant, storeData.prices);
+  };
+  const unitPrice = (item) => pricingFor(item)?.price ?? getStoredUnitPrice(item);
+  const unitUsdPrice = (item) => {
+    const pricing = pricingFor(item);
+    return pricing ? (pricing.usdPrice == null ? pricing.price * USD_RATE : pricing.usdPrice) : (item.usdPrice == null ? getStoredUnitPrice(item) * USD_RATE : Number(item.usdPrice));
+  };
+  const subtotal = useMemo(() => bag.reduce((sum, item) => sum + unitPrice(item) * (Number(item.quantity) || 1), 0), [bag, storeData.prices]);
+  const subtotalUsd = useMemo(() => bag.reduce((sum, item) => sum + unitUsdPrice(item) * (Number(item.quantity) || 1), 0), [bag, storeData.prices]);
+  const formatItemTotal = (item) => {
+    const quantity = Number(item.quantity) || 1;
+    return formatProductPrice(unitPrice(item) * quantity, currency, unitUsdPrice(item) * quantity);
+  };
   const formatSubtotal = () => currency === 'USD' ? `$ ${subtotalUsd.toFixed(2)}` : formatPrice(subtotal, currency);
   const removeItem = (index) => setBag(removeBagItem(index));
   const changeCurrency = (value) => {
