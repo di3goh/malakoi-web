@@ -176,3 +176,41 @@
 :root:not([data-admin-theme="dark"]) .admin-main{background:#fff}
 :root:not([data-admin-theme="dark"]) .admin-topbar{background:#fff}
 @media(max-width:760px){:root:not([data-admin-theme="dark"]) .admin-nav button.is-active{border-color:#fff;background:#fff;color:#242424}}
+/* Clear on/off switches for availability controls */
+.admin-nav{width:auto;margin:0 -13px}
+.admin-nav button{width:100%;margin:0}
+.admin-toggle.admin-switch{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;border:1px solid #e2e6e0;border-radius:7px;background:#fff;color:#667166;cursor:pointer;white-space:nowrap}
+.admin-switch .admin-toggle-name{font-size:10px;font-weight:600}
+.admin-switch input[type="checkbox"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.admin-switch-track{position:relative;display:inline-flex;align-items:center;width:30px;height:17px;flex:none;padding:2px;border-radius:999px;background:#c9ccc8;transition:background .18s}
+.admin-switch-track>span{width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002;transition:transform .18s}
+.admin-switch.is-on .admin-switch-track{background:rgb(47,80,49)}
+.admin-switch.is-on .admin-switch-track>span{transform:translateX(13px)}
+.admin-switch-state{min-width:49px;color:#858c84;font-size:9px;font-weight:600}
+.admin-switch.is-on .admin-switch-state{color:#456c49}
+.admin-switch:has(input:focus-visible){outline:3px solid #77957855;outline-offset:2px}
+.admin-switch:has(input:disabled){cursor:wait;opacity:.58}
+.admin-color-heading .admin-toggle{padding:3px 6px}
+.admin-color-heading .admin-toggle-name{display:none}
+.admin-sizes .admin-switch{gap:5px;min-height:27px;padding:3px 6px}
+.admin-sizes .admin-switch .admin-toggle-name{font-size:9px}
+.admin-sizes .admin-switch-track{width:25px;height:15px}
+.admin-sizes .admin-switch-track>span{width:11px;height:11px}
+.admin-sizes .admin-switch.is-on .admin-switch-track>span{transform:translateX(10px)}
+.admin-sizes .admin-switch-state{min-width:auto;font-size:8px}
+.admin-color-card.is-paused .admin-switch-state{color:#9e6544}
+:root[data-admin-theme="dark"] .admin-toggle.admin-switch{border-color:#454545;background:#2a2a2a;color:#ddd}
+:root[data-admin-theme="dark"] .admin-switch-track{background:#5a5a5a}
+:root[data-admin-theme="dark"] .admin-switch.is-on .admin-switch-track{background:#668066}
+:root[data-admin-theme="dark"] .admin-switch-state{color:#aaa}
+:root[data-admin-theme="dark"] .admin-switch.is-on .admin-switch-state{color:#c2d1bf}
+:root[data-admin-theme="dark"] .admin-color-card.is-paused .admin-switch-state{color:#d2a17e}
+@media(max-width:760px){.admin-nav{width:auto;margin:0 -16px}.admin-nav button{width:auto;margin:0}}
+.admin-switch.is-saving{opacity:.62;cursor:wait}
+.admin-switch.is-saving .admin-switch-state{color:#8a9188}
+.admin-switch.is-saved{border-color:#b8cfb8;background:#f3f8f2}
+.admin-switch.is-saved .admin-switch-state{color:#3e7043;font-weight:700}
+.admin-switch.is-saved .admin-switch-track{background:#4b8050}
+:root[data-admin-theme="dark"] .admin-switch.is-saved{border-color:#4d684f;background:#29332a}
+:root[data-admin-theme="dark"] .admin-switch.is-saved .admin-switch-state{color:#b9d2b7}
+:root[data-admin-theme="dark"] .admin-switch.is-saving .admin-switch-state{color:#aaa}

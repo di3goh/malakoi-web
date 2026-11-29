@@ -42,6 +42,8 @@ function AvailabilityPanel({ user, view, setView }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [expandedProduct, setExpandedProduct] = useState('');
+  const [savingKey, setSavingKey] = useState('');
+  const [savedKey, setSavedKey] = useState('');
   async function request(options = {}) {
     const token = await user.getIdToken();
     const response = await fetch('/api/admin', { ...options, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, cache: 'no-store' });
@@ -61,13 +63,18 @@ function AvailabilityPanel({ user, view, setView }) {
   }
   useEffect(() => { void load(); }, [user]);
   async function toggle(scope, name, color, size, active) {
+    const key = [scope, name, color || '', size || ''].join(':');
+    setSavingKey(key);
+    setSavedKey('');
     setBusy(true);
     try {
       await request({ method: 'POST', body: JSON.stringify({ scope, name, color, size, active }) });
       setData(await request());
       setMessage('Cambio guardado.');
+      setSavedKey(key);
+      window.setTimeout(() => setSavedKey((current) => current === key ? '' : current), 2400);
     } catch (error) { setMessage(`${error.message} Actualiza para comprobar el estado.`); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setSavingKey(''); }
   }
   async function savePricing(pricing) {
     setBusy(true);
@@ -82,7 +89,11 @@ function AvailabilityPanel({ user, view, setView }) {
     if (!data) return null;
     const saved = data.availability.find((entry) => entry.scope === scope && entry.name === name && (scope === 'product' || entry.color === color) && (scope !== 'size' || entry.size === size));
     const active = saved?.active !== false;
-    return <label className="admin-toggle"><input type="checkbox" checked={active} disabled={busy} onChange={() => toggle(scope, name, color, size, !active)} /> {scope === 'product' ? name : scope === 'color' ? color : size}</label>;
+    const label = scope === 'product' ? name : scope === 'color' ? color : size;
+    const key = [scope, name, color || '', size || ''].join(':');
+    const saving = savingKey === key;
+    const justSaved = savedKey === key;
+    return <label className={`admin-toggle admin-switch${active ? ' is-on' : ''}${saving ? ' is-saving' : ''}${justSaved ? ' is-saved' : ''}`} title={`${label}: ${active ? 'activo' : 'desactivado'}`}><span className="admin-toggle-name">{label}</span><input type="checkbox" role="switch" checked={active} disabled={busy} onChange={() => toggle(scope, name, color, size, !active)} /><span className="admin-switch-track" aria-hidden="true"><span /></span><span className="admin-switch-state">{saving ? 'Guardando…' : justSaved ? 'Guardado' : active ? 'Activo' : 'Desactivado'}</span></label>;
   }
   const savedPriceFor = (product) => data?.prices?.find((price) => price.name === product.name) || product.defaultPricing;
   const offerCount = data?.catalog.filter((product) => savedPriceFor(product).offerEnabled).length || 0;
