@@ -99,3 +99,80 @@
 :root[data-admin-theme="dark"] .admin-product-attribute{background:#354238;color:#bdcbbb}
 @media(max-width:760px){.admin-nav{overflow-x:auto}.admin-nav button{justify-content:center;gap:7px;width:auto;min-width:max-content;margin:0;padding:0 15px;border-left:0;border-bottom:3px solid transparent;text-align:center}.admin-nav button.is-active{border-bottom-color:#e8eee5;border-left:0}.admin-overview-shortcuts{grid-template-columns:1fr}.admin-overview-shortcuts button{min-height:67px}}
 @media(max-width:600px){.admin-overview-shortcuts{gap:8px}}
+/* Neutral dark theme: near-black canvas, charcoal surfaces, green only as an accent */
+:root[data-admin-theme="dark"]{color-scheme:dark;background:#111;color:#ededed}
+:root[data-admin-theme="dark"] body{background:#111;color:#ededed}
+:root[data-admin-theme="dark"] .admin-sidebar{background:#171717}
+:root[data-admin-theme="dark"] .admin-dashboard-brand{color:#f4f4f4}
+:root[data-admin-theme="dark"] .admin-dashboard-brand small{color:#929292}
+:root[data-admin-theme="dark"] .admin-nav-label{color:#8c8c8c}
+:root[data-admin-theme="dark"] .admin-nav button{color:#c4c4c4}
+:root[data-admin-theme="dark"] .admin-nav button:hover{background:#ffffff0c;color:#fff}
+:root[data-admin-theme="dark"] .admin-nav button.is-active{border-color:#a5a5a5;background:#303030;color:#f5f5f5}
+:root[data-admin-theme="dark"] .admin-nav button.is-active svg{color:#d8d8d8}
+:root[data-admin-theme="dark"] .admin-main{background:#111}
+:root[data-admin-theme="dark"] .admin-topbar{border-color:#303030;background:#171717ed;color:#a5a5a5}
+:root[data-admin-theme="dark"] .admin-session-chip,:root[data-admin-theme="dark"] .admin-theme-toggle{border-color:#383838;background:#222;color:#d0d0d0}
+:root[data-admin-theme="dark"] .admin-theme-toggle:hover{background:#2d2d2d}
+:root[data-admin-theme="dark"] .admin-welcome .admin-overline{color:#a0a0a0}
+:root[data-admin-theme="dark"] .admin-welcome h1,:root[data-admin-theme="dark"] .admin-section-heading h2{color:#f0f0f0}
+:root[data-admin-theme="dark"] .admin-welcome>div:first-child>p:last-child,:root[data-admin-theme="dark"] .admin-section-heading>div>p:last-child{color:#a1a1a1}
+:root[data-admin-theme="dark"] .admin-welcome-icon,:root[data-admin-theme="dark"] .admin-refresh,:root[data-admin-theme="dark"] .admin-stat,:root[data-admin-theme="dark"] .admin-search,:root[data-admin-theme="dark"] .admin-product-table,:root[data-admin-theme="dark"] .admin-product-card,:root[data-admin-theme="dark"] .admin-color-card{border-color:#373737;background:#242424;color:#e4e4e4}
+:root[data-admin-theme="dark"] .admin-stat-label,:root[data-admin-theme="dark"] .admin-product-title small,:root[data-admin-theme="dark"] .admin-product-id,:root[data-admin-theme="dark"] .admin-product-category,:root[data-admin-theme="dark"] .admin-product-brand,:root[data-admin-theme="dark"] .admin-product-summary>small,:root[data-admin-theme="dark"] .admin-sync-status,:root[data-admin-theme="dark"] .admin-variants-heading p{color:#aaa}
+:root[data-admin-theme="dark"] .admin-stat strong,:root[data-admin-theme="dark"] .admin-product-title strong,:root[data-admin-theme="dark"] .admin-product-summary>strong,:root[data-admin-theme="dark"] .admin-product-actions,:root[data-admin-theme="dark"] .admin-variants-heading h3{color:#eee}
+:root[data-admin-theme="dark"] .admin-stat-icon{background:#333;color:#c4c4c4}
+:root[data-admin-theme="dark"] .admin-product-toolbar input{color:#eee}
+:root[data-admin-theme="dark"] .admin-product-toolbar input::placeholder{color:#929292}
+:root[data-admin-theme="dark"] .admin-filters{border-color:#383838;background:#1c1c1c}
+:root[data-admin-theme="dark"] .admin-filters button{color:#aaa}
+:root[data-admin-theme="dark"] .admin-filters button.is-active{background:#353535;color:#f0f0f0;box-shadow:none}
+:root[data-admin-theme="dark"] .admin-product-table:before{border-color:#373737;background:#1d1d1d;color:#b7b7b7}
+:root[data-admin-theme="dark"] .admin-product-card{border-color:#373737}
+:root[data-admin-theme="dark"] .admin-product-card:hover,:root[data-admin-theme="dark"] .admin-product-card[open]{background:#2a2a2a}
+:root[data-admin-theme="dark"] .admin-product-image,:root[data-admin-theme="dark"] .admin-color-image{background:#303030}
+:root[data-admin-theme="dark"] .admin-product-attribute{background:#343434;color:#c5c5c5}
+:root[data-admin-theme="dark"] .admin-product-content{border-color:#373737}
+:root[data-admin-theme="dark"] .admin-price-form{border-color:#383838;background:#1d1d1d}
+:root[data-admin-theme="dark"] .admin-price-form h3,:root[data-admin-theme="dark"] .admin-price-field,:root[data-admin-theme="dark"] .admin-price-toggle,:root[data-admin-theme="dark"] .admin-toggle{color:#ccc}
+:root[data-admin-theme="dark"] .admin-price-field input,:root[data-admin-theme="dark"] .admin-login-form input{border-color:#454545;background:#151515;color:#eee}
+:root[data-admin-theme="dark"] .admin-price-preview,:root[data-admin-theme="dark"] .admin-color-copy small{color:#aaa}
+:root[data-admin-theme="dark"] .admin-color-card.is-paused{background:#202020}
+:root[data-admin-theme="dark"] .admin-sizes{border-color:#393939}
+:root[data-admin-theme="dark"] .admin-sizes .admin-toggle{border-color:#444;background:#292929;color:#ccc}
+:root[data-admin-theme="dark"] .admin-dashboard-footer{color:#999}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button{border-color:#383838;background:#242424;color:#c9c9c9}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button:hover{border-color:#4b4b4b;background:#2a2a2a}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button>svg:first-child{color:#b8c5b3}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button strong{color:#ededed}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button small{color:#aaa}
+:root[data-admin-theme="dark"] .admin-auth-shell,:root[data-admin-theme="dark"] .admin-state-shell{background:#111}
+:root[data-admin-theme="dark"] .admin-auth-card,:root[data-admin-theme="dark"] .admin-state-card{border-color:#383838;background:#242424;color:#e0e0e0}
+:root[data-admin-theme="dark"] .admin-auth-brand,:root[data-admin-theme="dark"] .admin-state-card h1,:root[data-admin-theme="dark"] .admin-auth-card h1{color:#f0f0f0}
+:root[data-admin-theme="dark"] .admin-auth-description,:root[data-admin-theme="dark"] .admin-state-card>p:not(.admin-overline){color:#b4b4b4}
+:root[data-admin-theme="dark"] .admin-auth-footnote{border-color:#383838;color:#aaa}
+:root[data-admin-theme="dark"] .admin-mark{background:#e8e8e8;color:#303030;box-shadow:none}
+:root[data-admin-theme="dark"] .admin-sidebar .admin-mark{background:#e8e8e8;color:#303030}
+:root[data-admin-theme="dark"] .admin-security-note{border-color:#383838;color:#ddd}
+:root[data-admin-theme="dark"] .admin-security-note small,:root[data-admin-theme="dark"] .admin-user-copy small{color:#999}
+:root[data-admin-theme="dark"] .admin-user-copy strong{color:#ddd}
+:root[data-admin-theme="dark"] .admin-avatar{background:#333;color:#eee}
+:root[data-admin-theme="dark"] .admin-logout-icon{color:#ccc}
+:root[data-admin-theme="dark"] .admin-logout-icon:hover{background:#333}
+/* Light mode: black navigation rail with a white working area */
+:root:not([data-admin-theme="dark"]) .admin-sidebar{background:#171717;color:#f3f3f3}
+:root:not([data-admin-theme="dark"]) .admin-dashboard-brand{color:#f5f5f5}
+:root:not([data-admin-theme="dark"]) .admin-dashboard-brand small{color:#a7a7a7}
+:root:not([data-admin-theme="dark"]) .admin-nav-label{color:#969696}
+:root:not([data-admin-theme="dark"]) .admin-nav button{color:#c9c9c9}
+:root:not([data-admin-theme="dark"]) .admin-nav button:hover{background:#ffffff10;color:#fff}
+:root:not([data-admin-theme="dark"]) .admin-nav button.is-active{border-color:#d8d8d8;background:#fff;color:#242424}
+:root:not([data-admin-theme="dark"]) .admin-nav button.is-active svg{color:#333}
+:root:not([data-admin-theme="dark"]) .admin-security-note{border-color:#3b3b3b;color:#e5e5e5}
+:root:not([data-admin-theme="dark"]) .admin-security-note small,:root:not([data-admin-theme="dark"]) .admin-user-copy small{color:#a0a0a0}
+:root:not([data-admin-theme="dark"]) .admin-user-copy strong{color:#eee}
+:root:not([data-admin-theme="dark"]) .admin-avatar{background:#eee;color:#242424}
+:root:not([data-admin-theme="dark"]) .admin-logout-icon{color:#d1d1d1}
+:root:not([data-admin-theme="dark"]) .admin-logout-icon:hover{background:#333;color:#fff}
+:root:not([data-admin-theme="dark"]) .admin-main{background:#fff}
+:root:not([data-admin-theme="dark"]) .admin-topbar{background:#fff}
+@media(max-width:760px){:root:not([data-admin-theme="dark"]) .admin-nav button.is-active{border-color:#fff;background:#fff;color:#242424}}
