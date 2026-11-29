@@ -63,3 +63,13 @@ html[data-theme="dark"] .quantity-control button:hover{background:#303036;color:
 @media(max-width:800px){.product-page{padding-top:24px}}
 @media(max-width:650px){.product-page{padding-top:24px}.product-gallery{margin-top:0}.product-main-photo{height:min(92vw,520px)}}
 @media(min-width:801px){body:has(.black-friday-catalog) .product-page{padding-top:210px}}
+
+/* Clear, non-interactive states for unavailable options in both themes. */
+.product-color:disabled,.product-thumbnails button:disabled{cursor:not-allowed;opacity:.48;filter:grayscale(.45)}
+.product-color:disabled::after,.product-thumbnails button:disabled::after{position:absolute;top:50%;left:18%;right:18%;height:2px;border-radius:99px;background:#4f4e49;content:"";transform:rotate(-45deg);pointer-events:none}
+.product-color:disabled{position:relative}
+.product-thumbnails button:disabled{position:relative}
+.product-thumbnails button:disabled img{filter:grayscale(.7)}
+.product-size-list button:disabled{cursor:not-allowed;opacity:.58;background:#eeede9;color:#77766f;text-decoration:line-through;text-decoration-thickness:1px}
+html[data-theme="dark"] .product-color:disabled::after,html[data-theme="dark"] .product-thumbnails button:disabled::after{background:#f2f2f2}
+html[data-theme="dark"] .product-size-list button:disabled{background:#252529;color:#96969e;border-color:#44444b;text-decoration-color:#96969e}

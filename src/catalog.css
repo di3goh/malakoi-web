@@ -197,3 +197,8 @@ html[data-theme="dark"] .catalog-sidebar{background:#17171a;border-color:transpa
  .catalog-product-card .price .original-price{font-size:10px;font-weight:400}
  .catalog-product-card .price > span{font-size:14px;font-weight:800}
 }
+
+.catalog-product-card .swatch{position:relative;display:block;overflow:hidden}
+.catalog-product-card .swatch.is-unavailable{opacity:.48;filter:grayscale(.55)}
+.catalog-product-card .swatch.is-unavailable::after{position:absolute;top:50%;left:-2px;right:-2px;height:1.5px;border-radius:99px;background:#44433f;content:"";transform:rotate(-45deg);pointer-events:none}
+html[data-theme="dark"] .catalog-product-card .swatch.is-unavailable::after{background:#fff}
