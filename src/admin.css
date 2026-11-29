@@ -63,3 +63,39 @@
 :root[data-admin-theme="dark"] .admin-auth-footnote{border-color:#3a4451;color:#aeb8c6}
 :root[data-admin-theme="dark"] .admin-mark{background:#dce6f6;color:#344e77;box-shadow:none}
 @media(max-width:760px){.admin-topbar-actions{gap:6px}.admin-theme-toggle{width:34px;justify-content:center;padding:0}.admin-theme-toggle span{display:none}:root[data-admin-theme="dark"] .admin-nav a.is-active{background:#dfe6f1;color:#304a72}}
+/* Malakoi green, Shopify-inspired admin finish */
+.admin-sidebar{background:rgb(47,80,49)}
+.admin-nav a.is-active,.admin-nav a.is-active svg{color:rgb(47,80,49)}
+.admin-nav button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 23px;border:0;border-left:3px solid transparent;background:transparent;color:#e0e7df;text-align:left;text-decoration:none;font-size:12px;font-weight:600;transition:background .16s,color .16s;width:calc(100% + 26px);margin-left:-13px}
+.admin-nav button:hover{background:#ffffff12;color:#fff}
+.admin-nav button.is-active{border-left-color:#e8eee5;background:#f1f4ef;color:rgb(47,80,49)}
+.admin-nav button.is-active svg{color:rgb(47,80,49)}
+.admin-login-button,.admin-price-save{background:rgb(47,80,49)}
+.admin-login-button:hover,.admin-price-save:hover:not(:disabled){background:#3b6240}
+.admin-stat-icon{background:#edf2ec;color:#496d4c}
+.admin-theme-toggle{border-color:#e2e7df;color:#586857}
+.admin-theme-toggle:hover{background:#f6f8f4}
+.admin-overview-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:17px}
+.admin-overview-shortcuts button{display:flex;align-items:center;gap:12px;min-height:84px;padding:15px;border:1px solid #e5eae3;border-radius:10px;background:#fff;color:#58705a;text-align:left;transition:border-color .16s,transform .16s,box-shadow .16s}
+.admin-overview-shortcuts button:hover{transform:translateY(-1px);border-color:#b8c9b7;box-shadow:0 5px 14px #243f2810}
+.admin-overview-shortcuts button>svg:first-child{flex:none;color:rgb(47,80,49)}
+.admin-overview-shortcuts button>svg:last-child{flex:none;margin-left:auto;color:#89948a}
+.admin-overview-shortcuts button span{display:grid;gap:5px}
+.admin-overview-shortcuts button strong{color:#303a31;font-size:11px}
+.admin-overview-shortcuts button small{color:#899389;font-size:9px;line-height:1.4}
+.admin-product-category{color:#7c897d}
+.admin-product-attribute{background:#edf2ec;color:#637765}
+.admin-filters button.is-active{color:rgb(47,80,49)}
+:root[data-admin-theme="dark"] .admin-sidebar{background:#293a2b}
+:root[data-admin-theme="dark"] .admin-nav button{color:#c7d2c6}
+:root[data-admin-theme="dark"] .admin-nav button:hover{background:#ffffff0c;color:#fff}
+:root[data-admin-theme="dark"] .admin-nav button.is-active{border-color:#aebda9;background:#dce5d9;color:#354c36}
+:root[data-admin-theme="dark"] .admin-nav button.is-active svg{color:#354c36}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button{border-color:#3d4b3f;background:#29332c;color:#b4c6b2}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button:hover{border-color:#637b63;background:#303b32}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button>svg:first-child{color:#b7c9b2}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button strong{color:#e0e7df}
+:root[data-admin-theme="dark"] .admin-overview-shortcuts button small{color:#a8b5a7}
+:root[data-admin-theme="dark"] .admin-product-attribute{background:#354238;color:#bdcbbb}
+@media(max-width:760px){.admin-nav{overflow-x:auto}.admin-nav button{justify-content:center;gap:7px;width:auto;min-width:max-content;margin:0;padding:0 15px;border-left:0;border-bottom:3px solid transparent;text-align:center}.admin-nav button.is-active{border-bottom-color:#e8eee5;border-left:0}.admin-overview-shortcuts{grid-template-columns:1fr}.admin-overview-shortcuts button{min-height:67px}}
+@media(max-width:600px){.admin-overview-shortcuts{gap:8px}}

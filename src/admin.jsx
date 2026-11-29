@@ -35,12 +35,13 @@ function PriceControls({ product, savedPrice, busy, onSave }) {
   </form>;
 }
 
-function AvailabilityPanel({ user }) {
+function AvailabilityPanel({ user, view, setView }) {
   const [data, setData] = useState(null);
   const [message, setMessage] = useState('Cargando disponibilidad…');
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
+  const [expandedProduct, setExpandedProduct] = useState('');
   async function request(options = {}) {
     const token = await user.getIdToken();
     const response = await fetch('/api/admin', { ...options, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, cache: 'no-store' });
@@ -93,24 +94,34 @@ function AvailabilityPanel({ user }) {
     return matchesQuery && (filter === 'all' || (filter === 'offers' && savedPrice.offerEnabled) || (filter === 'paused' && hasPausedOptions));
   }), [data, query, filter]);
 
+  const selectView = (nextView) => {
+    setView(nextView);
+    setQuery('');
+    setFilter('all');
+    setExpandedProduct('');
+  };
+  const manageableView = ['products', 'offers', 'inventory'].includes(view);
+  const heading = view === 'overview' ? ['Resumen de la tienda', 'Vista rápida de productos, precios y disponibilidad.'] : view === 'offers' ? ['Precios y ofertas', 'Edita el precio de cada prenda y administra sus ofertas.'] : view === 'inventory' ? ['Inventario', 'Activa o pausa productos, colores y tallas.'] : ['Productos', 'Busca una prenda y abre su ficha para gestionarla.'];
+
   return <section className="admin-availability" aria-labelledby="products-heading">
-    <div className="admin-section-heading"><div><p className="admin-overline">Inventario</p><h2 id="products-heading">Productos</h2><p>Controla disponibilidad y precios desde un solo lugar.</p></div><button className="admin-refresh" type="button" disabled={busy} onClick={load}><RefreshCw size={16} className={busy ? 'is-spinning' : ''} /> Actualizar</button></div>
-    <div className="admin-stats" aria-label="Resumen del catálogo">
+    <div className="admin-section-heading"><div><p className="admin-overline">{view === 'overview' ? 'TIENDA MALAKOI' : 'GESTIÓN DE TIENDA'}</p><h2 id="products-heading">{heading[0]}</h2><p>{heading[1]}</p></div><button className="admin-refresh" type="button" disabled={busy} onClick={load}><RefreshCw size={16} className={busy ? 'is-spinning' : ''} /> Actualizar</button></div>
+    {view === 'overview' && <div className="admin-stats" aria-label="Resumen del catálogo">
       <article className="admin-stat"><span className="admin-stat-icon"><Package size={18} /></span><span className="admin-stat-label">Productos</span><strong>{data?.catalog.length ?? '—'}</strong><small>En el catálogo</small></article>
       <article className="admin-stat"><span className="admin-stat-icon"><BadgePercent size={18} /></span><span className="admin-stat-label">En oferta</span><strong>{data ? offerCount : '—'}</strong><small>Con precio tachado</small></article>
       <article className="admin-stat"><span className="admin-stat-icon"><CircleAlert size={18} /></span><span className="admin-stat-label">Opciones pausadas</span><strong>{data ? pausedCount : '—'}</strong><small>Productos, colores o tallas</small></article>
-    </div>
-    <div className="admin-product-toolbar"><label className="admin-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar prendas…" aria-label="Buscar productos" /></label><div className="admin-filters" role="group" aria-label="Filtrar productos"><button className={filter === 'all' ? 'is-active' : ''} type="button" onClick={() => setFilter('all')}><SlidersHorizontal size={14} /> Todos</button><button className={filter === 'offers' ? 'is-active' : ''} type="button" onClick={() => setFilter('offers')}>En oferta</button><button className={filter === 'paused' ? 'is-active' : ''} type="button" onClick={() => setFilter('paused')}>Con pausas</button></div></div>
+    </div>}
+    {view === 'overview' && <div className="admin-overview-shortcuts"><button type="button" onClick={() => selectView('products')}><Package size={18}/><span><strong>Administrar productos</strong><small>Busca y abre la ficha de una prenda</small></span><ArrowUpRight size={16}/></button><button type="button" onClick={() => selectView('offers')}><Tag size={18}/><span><strong>Revisar precios y ofertas</strong><small>{data ? `${offerCount} productos con oferta` : 'Consultar precios del catálogo'}</small></span><ArrowUpRight size={16}/></button><button type="button" onClick={() => selectView('inventory')}><Boxes size={18}/><span><strong>Gestionar inventario</strong><small>Activa o pausa tallas y colores</small></span><ArrowUpRight size={16}/></button></div>}
+    {manageableView && <div className="admin-product-toolbar"><label className="admin-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={view === 'offers' ? 'Buscar para editar precio…' : 'Buscar prendas…'} aria-label="Buscar productos" /></label>{view === 'products' && <div className="admin-filters" role="group" aria-label="Filtrar productos"><button className={filter === 'all' ? 'is-active' : ''} type="button" onClick={() => setFilter('all')}><SlidersHorizontal size={14} /> Todos</button><button className={filter === 'offers' ? 'is-active' : ''} type="button" onClick={() => setFilter('offers')}>En oferta</button><button className={filter === 'paused' ? 'is-active' : ''} type="button" onClick={() => setFilter('paused')}>Con pausas</button></div>}</div>}
     <p className="admin-sync-status" role="status"><span className="admin-status-dot" />{message}</p>
     <div className="admin-product-table" role="list" aria-label="Productos del catálogo">{filteredProducts.map((product) => {
       const savedPrice = savedPriceFor(product);
       const hasPausedOptions = data?.availability.some((entry) => entry.name === product.name);
-      return <details className="admin-product-card" key={product.name} role="listitem">
+      return <details className="admin-product-card" key={product.name} role="listitem" open={expandedProduct === product.name} onToggle={(event) => { setExpandedProduct(event.currentTarget.open ? product.name : ''); }}>
         <summary><span className="admin-product-identity"><img className="admin-product-image" src={product.image} alt={product.alt || product.name} loading="lazy" /><span className="admin-product-title"><strong>{product.name}</strong><small>{product.category}</small></span></span><span className="admin-product-id">MK-{String((data.catalog.indexOf(product) + 1) * 1001).padStart(5, '0')}</span><span className="admin-product-category">{product.category}</span><span className="admin-product-summary"><strong>{savedPrice.offerEnabled ? `S/ ${Number(savedPrice.offerPrice).toFixed(2)}` : `S/ ${Number(savedPrice.regularPrice).toFixed(2)}`}</strong>{savedPrice.offerEnabled ? <small className="admin-offer-pill">Oferta</small> : hasPausedOptions ? <small className="admin-paused-pill">Con pausas</small> : <small>Precio normal</small>}</span><span className="admin-product-brand">Malakoi</span><span className="admin-product-attribute">{savedPrice.offerEnabled ? 'En oferta' : hasPausedOptions ? 'Disponibilidad parcial' : 'Disponible'}</span><span className="admin-product-actions"><span>Gestionar</span><ChevronDown className="admin-product-chevron" size={16} /></span></summary>
-        <div className="admin-product-content"><div className="admin-product-live-toggle">{control('product', product.name)}</div><PriceControls product={product} savedPrice={data?.prices?.find((price) => price.name === product.name)} busy={busy} onSave={savePricing} /><div className="admin-variants-heading"><h3>Colores y tallas</h3><p>Desactiva una opción para ocultarla temporalmente.</p></div><div className="admin-variant-list">{product.colors.map((color) => {
+        <div className="admin-product-content">{view !== 'offers' && <div className="admin-product-live-toggle">{control('product', product.name)}</div>}{view !== 'inventory' && <PriceControls product={product} savedPrice={data?.prices?.find((price) => price.name === product.name)} busy={busy} onSave={savePricing} />}{view !== 'offers' && <><div className="admin-variants-heading"><h3>Colores y tallas</h3><p>Desactiva una opción para ocultarla temporalmente.</p></div><div className="admin-variant-list">{product.colors.map((color) => {
           const colorAvailable = !data?.availability.some((entry) => entry.name === product.name && (entry.scope === 'product' || (entry.color === color.name && entry.scope === 'color')));
           return <section className={`admin-color-card${colorAvailable ? '' : ' is-paused'}`} key={color.name}><div className="admin-color-heading">{color.image ? <img className="admin-color-image" src={color.image} alt={`${product.name}, ${color.name}`} loading="lazy" /> : <span className="admin-color-swatch" aria-hidden="true" style={{ backgroundColor: color.value }} />}<div className="admin-color-copy"><strong>{color.name}</strong><small>{colorAvailable ? 'Disponible' : 'Desactivado'}</small></div>{control('color', product.name, color.name)}</div><div className="admin-sizes">{product.sizes.map((size) => <React.Fragment key={size}>{control('size', product.name, color.name, size)}</React.Fragment>)}</div></section>;
-        })}</div></div>
+        })}</div></>}</div>
       </details>;
     })}{!data && <div className="admin-loading-card"><RefreshCw size={17} className="is-spinning" /> Cargando productos…</div>}{data && filteredProducts.length === 0 && <p className="admin-empty">No encontramos productos con ese filtro.</p>}</div>
   </section>;
@@ -124,6 +135,7 @@ function Admin() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [theme, setTheme] = useState(() => window.localStorage.getItem('malakoi-admin-theme') || 'light');
+  const [activeView, setActiveView] = useState('overview');
 
   useEffect(() => {
     document.documentElement.dataset.adminTheme = theme;
@@ -210,7 +222,7 @@ function Admin() {
     <aside className="admin-sidebar">
       <a className="admin-dashboard-brand" href="/"><span className="admin-mark">M</span><span>MALAKOI<small>STUDIO ADMIN</small></span></a>
       <p className="admin-nav-label">ESPACIO DE TRABAJO</p>
-      <nav className="admin-nav" aria-label="Administración"><a className="is-active" href="#products-heading"><LayoutDashboard size={17} /> Resumen</a><a href="#products-heading"><Package size={17} /> Productos</a><a href="#products-heading" onClick={() => document.querySelector('.admin-product-toolbar input')?.focus()}><Tag size={17} /> Precios y ofertas</a><a href="#products-heading"><Boxes size={17} /> Inventario</a></nav>
+      <nav className="admin-nav" aria-label="Administración"><button className={activeView === 'overview' ? 'is-active' : ''} type="button" onClick={() => setActiveView('overview')}><LayoutDashboard size={17} /> Resumen</button><button className={activeView === 'products' ? 'is-active' : ''} type="button" onClick={() => setActiveView('products')}><Package size={17} /> Productos</button><button className={activeView === 'offers' ? 'is-active' : ''} type="button" onClick={() => setActiveView('offers')}><Tag size={17} /> Precios y ofertas</button><button className={activeView === 'inventory' ? 'is-active' : ''} type="button" onClick={() => setActiveView('inventory')}><Boxes size={17} /> Inventario</button></nav>
       <div className="admin-sidebar-bottom"><div className="admin-security-note"><ShieldCheck size={16} /><span>Sesión segura<small>Acceso de administrador</small></span></div><div className="admin-user-row"><span className="admin-avatar">{(auth?.currentUser?.email || 'M').slice(0, 1).toUpperCase()}</span><span className="admin-user-copy"><strong>{auth?.currentUser?.email}</strong><small>Administrador</small></span><button type="button" className="admin-logout-icon" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout} disabled={busy}><LogOut size={17} /></button></div></div>
     </aside>
     <div className="admin-main">
@@ -218,7 +230,7 @@ function Admin() {
       <main className="admin-content">
         <section className="admin-welcome"><div><p className="admin-overline">TIENDA ONLINE · ADMINISTRACIÓN</p><h1>Panel de control</h1><p>Gestiona productos, disponibilidad y precios de tu tienda.</p></div><div className="admin-welcome-icon"><Package size={25} /></div></section>
         {error && <p className="admin-error admin-dashboard-error" role="alert">{error}</p>}
-        <AvailabilityPanel user={auth.currentUser} />
+        <AvailabilityPanel user={auth.currentUser} view={activeView} setView={setActiveView} />
         <footer className="admin-dashboard-footer"><ShieldCheck size={15} /> Los cambios se sincronizan con la tienda Malakoi.</footer>
       </main>
     </div>
