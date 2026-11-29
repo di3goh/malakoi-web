@@ -15,8 +15,14 @@ button:disabled { opacity: .6; cursor: wait; }
 .admin-error { color: #a12837; }
 .admin-availability { margin-top: 32px; }
 .admin-availability details { border-bottom: 1px solid #ddd; padding: 12px 0; }
-.admin-availability summary { cursor: pointer; font-weight: 700; }
+.admin-availability summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 14px; }
+.admin-availability summary::after { content: '▾'; margin-left: auto; }
+.admin-product-image { width: 68px; height: 82px; object-fit: cover; background: #f3f1ef; flex: none; }
+.admin-color-heading { display: flex; align-items: center; gap: 10px; }
+.admin-color-image { width: 40px; height: 48px; object-fit: cover; background: #f3f1ef; flex: none; }
+.admin-color-swatch { width: 24px; height: 24px; border: 1px solid #ccc; border-radius: 50%; flex: none; }
 .admin-toggle { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
 .admin-toggle input { width: auto; }
 .admin-color { padding-left: 16px; }
 .admin-sizes { display: flex; flex-wrap: wrap; gap: 0 18px; padding-left: 16px; }
+@media (max-width: 480px) { .admin-shell { padding: 12px; } .admin-card { padding: 24px; } .admin-color { padding-left: 8px; } }

@@ -9,7 +9,7 @@ export default async function handler(req, res) {
     await requireAdmin(req, auth, adminUid);
     if (req.method === 'GET') {
       const snapshot = await db.collection('availability').get();
-      return res.status(200).json({ catalog: catalog.map(({ name, colors, sizes }) => ({ name, colors: colors?.map((color) => color.name) || [], sizes: sizes || [] })), availability: snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) });
+      return res.status(200).json({ catalog: catalog.map(({ name, image, alt, colors, sizes }) => ({ name, image, alt, colors: colors?.map(({ name: colorName, image: colorImage, value }) => ({ name: colorName, image: colorImage || null, value })) || [], sizes: sizes || [] })), availability: snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
     const { scope, name, color, size, active } = req.body || {};

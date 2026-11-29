@@ -3,7 +3,12 @@ import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { products, lowerProducts, catalogProducts, getProductPricing } from './src/data/products.js';
 
-const siteUrl = 'https://malakoi.web-vercel.app';
+const configuredSiteUrl = process.env.MALAKOI_SITE_URL || 'https://malakoi-web.vercel.app';
+const parsedSiteUrl = new URL(configuredSiteUrl);
+if (parsedSiteUrl.protocol !== 'https:' || parsedSiteUrl.pathname !== '/' || parsedSiteUrl.search || parsedSiteUrl.hash) {
+  throw new Error('MALAKOI_SITE_URL debe ser un origen HTTPS, por ejemplo https://malakoi.com');
+}
+const siteUrl = parsedSiteUrl.origin;
 const allProducts = [...catalogProducts, ...products, ...lowerProducts];
 const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const escapeHtml = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -25,7 +30,7 @@ function productPage(html, product, canonicalUrl) {
   output = setMeta(output, 'property', 'og:description', description);
   output = setMeta(output, 'property', 'og:image', imageUrl);
   output = setMeta(output, 'property', 'og:image:secure_url', imageUrl);
-  output = setMeta(output, 'property', 'og:image:type', 'image/jpeg');
+  output = setMeta(output, 'property', 'og:image:type', imagePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
   output = setMeta(output, 'property', 'og:image:alt', product.alt);
   output = output.replace(/<meta\s+property="og:image:(?:width|height)"[^>]*\/>\s*/g, '');
   output = setMeta(output, 'name', 'twitter:title', title);
@@ -89,6 +94,13 @@ function productSeoRoutes() {
           this.emitFile({ type: 'asset', fileName, source });
         }
       });
+      // Keep static page metadata (canonical and social URLs) aligned with the
+      // production domain selected at build time.
+      for (const asset of Object.values(bundle)) {
+        if (asset.type === 'asset' && asset.fileName.endsWith('.html')) {
+          asset.source = String(asset.source).replaceAll('https://malakoi-web.vercel.app', siteUrl);
+        }
+      }
       const urls = [
         `${siteUrl}/`,
         `${siteUrl}/catalogo.html`,
@@ -98,7 +110,7 @@ function productSeoRoutes() {
       ];
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>`;
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /carrito.html\nDisallow: /producto.html\nSitemap: ${siteUrl}/sitemap.xml\n` });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /carrito.html\nDisallow: /producto.html\nDisallow: /admin.html\nSitemap: ${siteUrl}/sitemap.xml\n` });
     },
   };
 }

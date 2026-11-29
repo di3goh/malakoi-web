@@ -4,7 +4,7 @@ Sitio de comercio electrónico de Malakoi, construido con React y Vite como una 
 
 ## Requisitos
 
-- Node.js 20 o superior
+- Node.js 24.x (Vercel lo selecciona al desplegar)
 - npm
 
 ## Desarrollo
@@ -22,6 +22,8 @@ Copia `.env.example` a `.env.local` y completa los valores de la configuración 
 
 `src/firebase.js` inicializa la app solo cuando se solicita. El panel utiliza Authentication; el resto del sitio sigue funcionando sin configurar Firebase.
 
+`MALAKOI_SITE_URL` define el origen HTTPS usado para canonical, Open Graph y sitemap. Por ahora usa `https://malakoi-web.vercel.app`; cámbialo a `https://malakoi.com` cuando el dominio esté conectado a Vercel y se vaya a publicar esa versión.
+
 ## Panel de administración
 
 El acceso está en `/admin.html`. Para usarlo, configura Firebase y `VITE_ADMIN_EMAIL` en `.env.local`, habilita el proveedor de correo y contraseña en Firebase Authentication y crea allí la cuenta autorizada. Para un despliegue, configura las mismas variables en el entorno de Vercel y vuelve a compilar. No existe registro desde el panel. Las variables `VITE_`, incluido el correo autorizado, son públicas en el navegador.
@@ -32,7 +34,7 @@ La comprobación del correo limita la interfaz; la API verifica además el UID m
 
 La función Vercel `/api/admin` permanece cerrada salvo que `ADMIN_API_ENABLED=true` y se configuren las variables privadas de `.env.example`. `FIREBASE_PRIVATE_KEY` admite saltos de línea escapados como `\n`. Estas variables son exclusivas del servidor y nunca deben tener el prefijo `VITE_`. `ADMIN_UID` debe ser el UID de la cuenta administradora en Firebase Authentication; el servidor verifica el token y su revocación antes de aceptar operaciones administrativas.
 
-La API permite consultar el catálogo y activar o desactivar manualmente productos, colores y tallas por color. La tienda consulta `/api/availability`, que solo publica las opciones desactivadas. Si el servicio no está disponible, se muestra el catálogo local y la disponibilidad debe confirmarse por WhatsApp. Antes de habilitarla se requieren reglas de Firestore que impidan acceso directo público y pruebas integrales con Firebase. No se han aplicado reglas ni creado datos externos. Los pedidos se coordinan y cierran por WhatsApp; no se guardan en Firebase ni descuentan stock automáticamente.
+La API permite consultar el catálogo y activar o desactivar manualmente productos, colores y tallas por color. La tienda consulta `/api/availability`, que solo publica las opciones desactivadas y usa caché breve de Vercel para reducir lecturas repetidas a Firestore. Las reglas de `firestore.rules` deniegan por defecto el acceso directo que no se permita explícitamente; confirma en Firebase que esas reglas estén publicadas antes de habilitar datos desde el navegador. Los pedidos se coordinan y cierran por WhatsApp; no se guardan en Firebase ni descuentan stock automáticamente.
 
 ## Build y preview
 
