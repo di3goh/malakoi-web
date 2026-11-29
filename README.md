@@ -4,7 +4,7 @@ Sitio de comercio electrónico de Malakoi, construido con React y Vite como una 
 
 ## Requisitos
 
-- Node.js 24.x (Vercel lo selecciona al desplegar)
+- Node.js 22.x (Vercel lo selecciona al desplegar)
 - npm
 
 ## Desarrollo
